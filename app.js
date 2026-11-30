@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.18';
+  var VERSION = '1.19';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -67,9 +67,13 @@
   function reponses() {
     return {
       projet: val('projet'), type: val('type'), copro: val('copro'), construction: val('construction'),
-      elec: val('elec'), gaz: val('gaz'), dpeClasse: val('dpeClasse')
+      elec: val('elec'), gaz: val('gaz'), dpeClasse: val('dpeClasse'), consuel: val('consuel')
     };
   }
+  /* Électricité de moins de 15 ans : une attestation Consuel récente remplace le diagnostic
+     (moins de 3 ans pour une vente, art. R134-50 du code de la construction ; moins de 6 ans pour une location, décret n° 2016-1105) */
+  function ansConsuel(projet) { return projet === 'location' ? '6' : '3'; }
+  function consuelVisible() { var b = $('[data-si=consuel]'); return !!b && !b.hidden; }
 
   function montrer(sel, oui) { $$(sel).forEach(function (el) { el.hidden = !oui; }); }
 
@@ -92,6 +96,8 @@
     montrer('[data-si=liste]', !libre);
     montrer('[data-si=habitation]', hab && !libre);
     montrer('[data-si=pieces]', hab && !autre);
+    montrer('[data-si=consuel]', hab && !libre && (r.projet === 'vente' || r.projet === 'location') && r.elec === 'moins15');
+    if ($('#consuel-ans')) $('#consuel-ans').textContent = ansConsuel(r.projet);
     montrer('[data-si=piscine]', !libre && ['maison', 'immeuble', 'autre'].indexOf(r.type) !== -1);
     if ($('#lead-recap')) $('#lead-recap').textContent = libre ? 'Vérifiez vos coordonnées.' : 'Vérifiez la liste, puis vos coordonnées.';
     montrer('[data-si=complement]', !audit && (r.type === 'appartement' || r.copro === 'oui'));
@@ -264,6 +270,13 @@
   function rendreListe() {
     var r = reponses();
     var res = R.aPrevoir(r);
+    if (consuelVisible()) {
+      if (r.consuel === 'oui') {
+        res.infos.push('Attestation Consuel de moins de ' + ansConsuel(r.projet) + ' ans : elle remplace le diagnostic électricité. Pensez à nous la transmettre.');
+      } else {
+        res.liste.push({ code: 'elec', nom: R.nom('elec', r.projet, r.copro), statut: 'confirm', raison: 'Installation de moins de 15 ans sans attestation Consuel récente : à vérifier' });
+      }
+    }
     S.liste = R.fusion(res.liste, S.existants, r.projet, R.aujourdhui());
     S.infos = res.infos;
     var c = $('#aprevoir');
@@ -343,6 +356,7 @@
       var blocPieces = $('[data-si=pieces]');
       if (blocPieces && !blocPieces.hidden && !val('pieces')) err.push('pieces');
       if (!val('dependances')) err.push('dependances');
+      if (consuelVisible() && !val('consuel')) err.push('consuel');
     }
     if (n === 4) {
       if (['autre', 'audit'].indexOf(val('projet')) === -1 && !diagnosticsCoches().length) err.push('liste');
@@ -395,7 +409,8 @@
         insee: a.citycode || '', lat: a.lat || '', lon: a.lon || '', verifiee: !!S.adresse
       },
       construction: lib('construction', r.construction), pieces: val('pieces'), surface: val('surface'), dependances: val('dependances'),
-      elec: lib('elec', r.elec), gaz: lib('gaz', r.gaz), piscine: lib('oui3', val('piscine')),
+      elec: lib('elec', r.elec) + (consuelVisible() && r.consuel ? ' – attestation Consuel de moins de ' + ansConsuel(r.projet) + ' ans : ' + lib('oui3', r.consuel) : ''),
+      gaz: lib('gaz', r.gaz), piscine: lib('oui3', val('piscine')),
       dpeClasse: r.dpeClasse === 'nsp' ? 'Ne sait pas' : r.dpeClasse,
       diagnostics: r.projet === 'autre' ? [{ nom: val('autreDemande'), raison: '', statut: 'oblig' }]
         : r.projet === 'audit' ? [{ nom: 'Audit énergétique réglementaire', raison: 'DPE fait depuis le 1er juillet 2021 : ' + (lib('oui3', val('dpeFait')) || 'non indiqué'), statut: 'oblig' }]

@@ -368,6 +368,17 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
           </div>
         </fieldset>
 
+        <fieldset class="q" data-si="consuel" hidden>
+          <legend>Attestation Consuel de moins de <span id="consuel-ans">3</span> ans ?</legend>
+          <p class="hint">Si l'installation électrique a une attestation de conformité Consuel récente, elle remplace le diagnostic électricité.</p>
+          <div class="tiles cols3">
+            <label class="tile sm"><input type="radio" name="consuel" value="oui"><span>Oui</span></label>
+            <label class="tile sm"><input type="radio" name="consuel" value="non"><span>Non</span></label>
+            <label class="tile sm"><input type="radio" name="consuel" value="nsp"><span>Je ne sais pas</span></label>
+          </div>
+          <p class="err" data-err="consuel" hidden>Choisissez une réponse.</p>
+        </fieldset>
+
         <fieldset class="q" data-si="habitation">
           <legend>Installation gaz</legend>
           <div class="tiles cols2">
