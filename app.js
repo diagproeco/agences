@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.17';
+  var VERSION = '1.18';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -91,6 +91,7 @@
     montrer('[data-si=autre]', autre);
     montrer('[data-si=liste]', !libre);
     montrer('[data-si=habitation]', hab && !libre);
+    montrer('[data-si=pieces]', hab && !autre);
     montrer('[data-si=piscine]', !libre && ['maison', 'immeuble', 'autre'].indexOf(r.type) !== -1);
     if ($('#lead-recap')) $('#lead-recap').textContent = libre ? 'Vérifiez vos coordonnées.' : 'Vérifiez la liste, puis vos coordonnées.';
     montrer('[data-si=complement]', !audit && (r.type === 'appartement' || r.copro === 'oui'));
@@ -336,7 +337,13 @@
       if (!val('adresse') || !/^\d{5}$/.test(val('cp')) || !val('ville')) err.push('adresse');
       if (!val('copro') && val('projet') !== 'audit') err.push('copro');   // audit : hors copropriété d'office
     }
-    if (n === 3 && !val('construction')) err.push('construction');
+    if (n === 3) {
+      if (!val('construction')) err.push('construction');
+      if (!val('surface')) err.push('surface');
+      var blocPieces = $('[data-si=pieces]');
+      if (blocPieces && !blocPieces.hidden && !val('pieces')) err.push('pieces');
+      if (!val('dependances')) err.push('dependances');
+    }
     if (n === 4) {
       if (['autre', 'audit'].indexOf(val('projet')) === -1 && !diagnosticsCoches().length) err.push('liste');
       if (!val('agence')) err.push('agence');
@@ -776,12 +783,6 @@
     $$('.js-partager').forEach(function (b) { b.addEventListener('click', partager); });
     $$('.js-rapports').forEach(function (a) { a.addEventListener('click', function () { a.href = mailRapports(a.getAttribute('data-src')); }); });
     lienEquipe(); majEquipe(); toucherLogo();
-    $$('[data-pas]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var n = Math.max(0, Math.min(60, (parseInt(val('pieces'), 10) || 0) + parseInt(b.getAttribute('data-pas'), 10)));
-        setVal('pieces', n); sauver();
-      });
-    });
     if ($('#inst-non')) $('#inst-non').addEventListener('click', function () { LS.set('dpe_install_non', Date.now()); $('#bandeau-installer').hidden = true; });
     if (TELEPHONE && !INSTALLEE) {
       // Téléphone : le bouton est là tout de suite (en un geste si possible, sinon la page « installer » guide)

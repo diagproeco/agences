@@ -322,24 +322,41 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
           <p class="err" data-err="construction" hidden>Choisissez une période (ou « Je ne sais pas »).</p>
         </fieldset>
 
-        <div class="q row3">
-          <div>
-            <label class="lbl" for="pieces">Pièces principales</label>
-            <div class="stepper">
-              <button type="button" data-pas="-1" aria-label="Une pièce de moins">−</button>
-              <input type="number" id="pieces" name="pieces" inputmode="numeric" min="0" max="60">
-              <button type="button" data-pas="1" aria-label="Une pièce de plus">+</button>
-            </div>
+        <fieldset class="q">
+          <legend>Surface habitable</legend>
+          <div class="tiles cols2">
+            <label class="tile sm"><input type="radio" name="surface" value="Moins de 50"><span>Moins de 50 m²</span></label>
+            <label class="tile sm"><input type="radio" name="surface" value="50 à 100"><span>50 à 100 m²</span></label>
+            <label class="tile sm"><input type="radio" name="surface" value="100 à 150"><span>100 à 150 m²</span></label>
+            <label class="tile sm"><input type="radio" name="surface" value="Plus de 150"><span>Plus de 150 m²</span></label>
           </div>
-          <div>
-            <label class="lbl" for="surface">Surface (m²)</label>
-            <input type="number" id="surface" name="surface" inputmode="decimal" min="0" placeholder="Approx.">
+          <p class="err" data-err="surface" hidden>Choisissez la surface habitable.</p>
+        </fieldset>
+
+        <fieldset class="q" data-si="pieces">
+          <legend>Pièces principales</legend>
+          <div class="tiles cols3">
+            <label class="tile sm"><input type="radio" name="pieces" value="1"><span>1</span></label>
+            <label class="tile sm"><input type="radio" name="pieces" value="2"><span>2</span></label>
+            <label class="tile sm"><input type="radio" name="pieces" value="3"><span>3</span></label>
+            <label class="tile sm"><input type="radio" name="pieces" value="4"><span>4</span></label>
+            <label class="tile sm"><input type="radio" name="pieces" value="5"><span>5</span></label>
+            <label class="tile sm"><input type="radio" name="pieces" value="6 et plus"><span>6 et plus</span></label>
           </div>
-          <div>
-            <label class="lbl" for="dependances">Dépendances (m²)</label>
-            <input type="number" id="dependances" name="dependances" inputmode="decimal" min="0" placeholder="Garage, cave…">
+          <p class="err" data-err="pieces" hidden>Choisissez le nombre de pièces principales.</p>
+        </fieldset>
+
+        <fieldset class="q">
+          <legend>Dépendances <span class="opt">(garage, cave, grenier…)</span></legend>
+          <div class="tiles cols2">
+            <label class="tile sm"><input type="radio" name="dependances" value="0"><span>Pas de dépendance</span></label>
+            <label class="tile sm"><input type="radio" name="dependances" value="Moins de 50"><span>Moins de 50 m²</span></label>
+            <label class="tile sm"><input type="radio" name="dependances" value="50 à 100"><span>50 à 100 m²</span></label>
+            <label class="tile sm"><input type="radio" name="dependances" value="100 à 150"><span>100 à 150 m²</span></label>
+            <label class="tile sm"><input type="radio" name="dependances" value="Plus de 150"><span>Plus de 150 m²</span></label>
           </div>
-        </div>
+          <p class="err" data-err="dependances" hidden>Choisissez une réponse (ou « Pas de dépendance »).</p>
+        </fieldset>
 
         <fieldset class="q" data-si="habitation">
           <legend>Installation électrique</legend>
