@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.19';
+  var VERSION = '1.20';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -99,7 +99,7 @@
     montrer('[data-si=consuel]', hab && !libre && (r.projet === 'vente' || r.projet === 'location') && r.elec === 'moins15');
     if ($('#consuel-ans')) $('#consuel-ans').textContent = ansConsuel(r.projet);
     montrer('[data-si=piscine]', !libre && ['maison', 'immeuble', 'autre'].indexOf(r.type) !== -1);
-    if ($('#lead-recap')) $('#lead-recap').textContent = libre ? 'Vérifiez vos coordonnées.' : 'Vérifiez la liste, puis vos coordonnées.';
+    if ($('#lead-recap')) $('#lead-recap').textContent = libre ? 'Quelques infos pour la visite, puis vos coordonnées.' : 'Vérifiez la liste, puis vos coordonnées.';
     montrer('[data-si=complement]', !audit && (r.type === 'appartement' || r.copro === 'oui'));
     var avecExistants = r.projet === 'vente' || r.projet === 'location';
     montrer('[data-si=recents]', avecExistants);
@@ -359,11 +359,12 @@
       if (consuelVisible() && !val('consuel')) err.push('consuel');
     }
     if (n === 4) {
+      // dans l'ordre de l'écran : la liste, la visite, puis les coordonnées (tout en bas, juste avant Envoyer)
       if (['autre', 'audit'].indexOf(val('projet')) === -1 && !diagnosticsCoches().length) err.push('liste');
+      if (val('devis') === 'proprio' && val('emailProprio') && !EMAIL_RE.test(val('emailProprio'))) err.push('emailProprio');
       if (!val('agence')) err.push('agence');
       if (!EMAIL_RE.test(val('email'))) err.push('email');
       if (val('tel').replace(/\D/g, '').length < 10) err.push('tel');
-      if (val('devis') === 'proprio' && val('emailProprio') && !EMAIL_RE.test(val('emailProprio'))) err.push('emailProprio');
     }
     err.forEach(function (k) { var p = $('[data-err="' + k + '"]'); if (p) p.hidden = false; });
     if (['agence', 'email', 'tel'].some(function (k) { return err.indexOf(k) !== -1; })) ouvrirMoi();

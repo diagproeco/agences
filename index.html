@@ -442,28 +442,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
         </section>
 
         <section class="card">
-          <h3 class="h2">Vos coordonnées</h3>
-          <div class="moi" id="moi" hidden>
-            <p id="moi-texte"></p>
-            <button type="button" class="linkbtn" id="moi-modifier">Modifier</button>
-          </div>
-          <div id="moi-champs">
-            <fieldset class="q" style="margin:12px 0 16px">
-              <legend>Vous êtes</legend>
-              <div class="tiles cols2">
-                <label class="tile sm"><input type="radio" name="qui" value="entreprise"><span>Une entreprise</span></label>
-                <label class="tile sm"><input type="radio" name="qui" value="autre"><span>Autre</span></label>
-              </div>
-            </fieldset>
-            <div class="field"><label class="lbl" for="agence" id="lbl-nom">Nom</label><input type="text" id="agence" name="agence" autocomplete="organization"><p class="err" data-err="agence" hidden>Indiquez le nom.</p></div>
-            <div class="field" id="bloc-contact"><label class="lbl" for="contact">Votre nom <span class="opt">(facultatif)</span></label><input type="text" id="contact" name="contact" autocomplete="name"></div>
-            <div class="field"><label class="lbl" for="email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email"><p class="err" data-err="email" hidden>Indiquez une adresse mail valide : le devis y sera envoyé.</p></div>
-            <div class="field"><label class="lbl" for="tel">Téléphone</label><input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="tel"><p class="err" data-err="tel" hidden>Indiquez un numéro de téléphone.</p></div>
-          </div>
-          <label class="ck"><input type="checkbox" id="memo" checked><span class="box" aria-hidden="true"></span><span>Se souvenir de moi sur cet appareil</span></label>
-        </section>
-
-        <section class="card">
           <h3 class="h2">Pour la visite</h3>
           <div class="field" style="margin-top:12px"><label class="lbl" for="proprio">Propriétaire ou occupant <span class="opt">(facultatif)</span></label><input type="text" id="proprio" name="proprio" autocomplete="off"></div>
           <div class="field"><label class="lbl" for="telProprio">Son téléphone <span class="opt">(facultatif)</span></label><input type="tel" id="telProprio" name="telProprio" autocomplete="off" inputmode="tel"></div>
@@ -492,6 +470,28 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
           </fieldset>
           <div class="field" data-si="email-proprio" hidden><label class="lbl" for="emailProprio">E-mail du propriétaire <span class="opt">(facultatif)</span></label><input type="email" id="emailProprio" name="emailProprio" autocomplete="off" inputmode="email"><p class="err" data-err="emailProprio" hidden>Cette adresse mail ne semble pas valide.</p></div>
           <div class="field" style="margin-bottom:0"><label class="lbl" for="message">Message <span class="opt">(facultatif)</span></label><textarea id="message" name="message" placeholder="Accès, digicode, précisions…"></textarea></div>
+        </section>
+
+        <section class="card">
+          <h3 class="h2">Vos coordonnées</h3>
+          <div class="moi" id="moi" hidden>
+            <p id="moi-texte"></p>
+            <button type="button" class="linkbtn" id="moi-modifier">Modifier</button>
+          </div>
+          <div id="moi-champs">
+            <fieldset class="q" style="margin:12px 0 16px">
+              <legend>Vous êtes</legend>
+              <div class="tiles cols2">
+                <label class="tile sm"><input type="radio" name="qui" value="entreprise"><span>Une entreprise</span></label>
+                <label class="tile sm"><input type="radio" name="qui" value="autre"><span>Autre</span></label>
+              </div>
+            </fieldset>
+            <div class="field"><label class="lbl" for="agence" id="lbl-nom">Nom</label><input type="text" id="agence" name="agence" autocomplete="organization"><p class="err" data-err="agence" hidden>Indiquez le nom.</p></div>
+            <div class="field" id="bloc-contact"><label class="lbl" for="contact">Votre nom <span class="opt">(facultatif)</span></label><input type="text" id="contact" name="contact" autocomplete="name"></div>
+            <div class="field"><label class="lbl" for="email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email"><p class="err" data-err="email" hidden>Indiquez une adresse mail valide : le devis y sera envoyé.</p></div>
+            <div class="field"><label class="lbl" for="tel">Téléphone</label><input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="tel"><p class="err" data-err="tel" hidden>Indiquez un numéro de téléphone.</p></div>
+          </div>
+          <label class="ck"><input type="checkbox" id="memo" checked><span class="box" aria-hidden="true"></span><span>Se souvenir de moi sur cet appareil</span></label>
         </section>
 
         <div class="hp" aria-hidden="true"><label for="site">Ne pas remplir</label><input type="text" id="site" name="site" tabindex="-1" autocomplete="off"></div>
@@ -563,7 +563,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
   </div>
 </div>
 
-<script src="regles.js?v=1.5"></script>
-<script src="app.js?v=1.5"></script>
+<script src="regles.js?v=1.6"></script>
+<script src="app.js?v=1.6"></script>
 </body>
 </html>
