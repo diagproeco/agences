@@ -1,5 +1,5 @@
 /* Diagproeco - bulle « Un devis ou une question ? » pour diagproeco.fr
- * v1.2 du 30/11/2026
+ * v1.3 du 30/11/2026
  * - Devis guidé en boutons (sans IA), diagnostics à prévoir calculés avec regles.js (appli agences).
  * - Adresse en un seul champ qui se complète toute seule (service d'adresses IGN, comme l'appli agences).
  * - Questions libres : réponse par l'IA (Claude Opus 5.5), 10 questions au plus par visiteur.
@@ -9,6 +9,7 @@
  *   pour de vrai, marquées [ESSAI] ; sans relais, le mail s'affiche en aperçu.
  * - Mode « site » : IA et envoi des demandes par le relais Google (Apps Script).
  *   Avec ia: false (mise en ligne en deux temps), pas d'IA : « Poser une question » prend la question et le numéro.
+ *   relaisIA : relais à part pour les questions à l'IA (la clé API y est rangée) ; sinon, le relais principal.
  *   Avec ?bulle-essai dans l'adresse de la page, la demande part marquée [ESSAI].
  */
 (function () {
@@ -24,6 +25,7 @@
     tel: '04 15 54 15 10',
     maxQuestions: 10,
     viePrivee: '',
+    relaisIA: '',
     ia: true,
     masquerCrisp: false,
     fiche: window.BULLE_FICHE || ''
@@ -943,7 +945,7 @@
         }).then(function (res) { clearTimeout(minuteur); return res && res.text; }, function (err) { clearTimeout(minuteur); throw err || { code: 'erreur' }; });
       });
     }
-    return poster({ cle: CFG.cle, action: 'question', session: S.id, messages: S.hist.concat([{ role: 'user', content: q }]) })
+    return poster({ cle: CFG.cle, action: 'question', session: S.id, messages: S.hist.concat([{ role: 'user', content: q }]) }, CFG.relaisIA || CFG.relais)
       .then(function (rep) { if (rep && rep.ok && rep.texte) return rep.texte; throw { code: rep && rep.erreur || 'erreur' }; });
   }
 
@@ -1042,11 +1044,12 @@
     l.push('', 'Page : ' + p.page);
     return { sujet: sujet, corps: l.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
   }
-  function poster(p) {
-    if (!/^https:\/\//.test(CFG.relais)) return Promise.resolve({ ok: false, erreur: 'config' });
+  function poster(p, adresse) {
+    adresse = adresse || CFG.relais;
+    if (!/^https:\/\//.test(adresse)) return Promise.resolve({ ok: false, erreur: 'config' });
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
-    return fetch(CFG.relais, { method: 'POST', body: JSON.stringify(p), redirect: 'follow', signal: ctrl ? ctrl.signal : undefined })
+    return fetch(adresse, { method: 'POST', body: JSON.stringify(p), redirect: 'follow', signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { clearTimeout(t); return r.json(); })
       .catch(function () { clearTimeout(t); return { ok: false, erreur: 'reseau' }; });
   }
@@ -1137,5 +1140,5 @@
     try { if (window.$crisp && typeof window.$crisp.push === 'function') window.$crisp.push(['do', 'chat:hide']); } catch (e) { /* rien */ }
   }
 
-  window.BulleDiagproeco = { ouvrir: ouvrir, fermer: fermer, version: '1.2' };
+  window.BulleDiagproeco = { ouvrir: ouvrir, fermer: fermer, version: '1.3' };
 })();

@@ -5,18 +5,20 @@
  * - regles.js : les règles des diagnostics de l'appli agences (les mêmes partout)
  * - bulle-communes.js : les communes du secteur, pour la saisie à la main de l'adresse
  * - bulle.js : la bulle
- * Mise en ligne en deux temps : ia: false tant que la clé API Claude n'est pas branchée sur le relais.
+ * IA branchée le 30/11/2026 : les questions vont au « Relais IA bulle Diagproeco » (clé API rangée dans ses propriétés),
+ * les demandes de devis et de rappel au relais de l'appli agences. Pour couper l'IA : ia: false.
  */
 (function () {
   'use strict';
   if (window.__bulleChargeur) return;
   window.__bulleChargeur = true;
   var BASE = 'https://diagproeco.github.io/agences/';
-  var VERSION = '1.2';
+  var VERSION = '1.3';
   window.BULLE_CONFIG = Object.assign({
     mode: 'site',
-    ia: false,
+    ia: true,
     relais: 'https://script.google.com/macros/s/AKfycbzSHjyqH3vo98HWBVMfYyW6OCS05zVsBnXM26UWiuHmBoPC2pwgv_-ueGvBXWH4u96hsQ/exec',
+    relaisIA: 'https://script.google.com/macros/s/AKfycbybEDW3Qlg0u2A4DhLbgiG7zU8Ra_GG9xpykSvhxeKULqPVdAaAdKWUmSYOb-XY3iev/exec',
     logo: BASE + 'logo-96.png',
     viePrivee: 'https://diagproeco.fr/vie-privee-et-rgpd/',
     masquerCrisp: true
