@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.23';
+  var VERSION = '1.24';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -98,14 +98,12 @@
     montrer('[data-si=pieces]', hab && !autre);
     montrer('[data-si=consuel]', hab && !libre && (r.projet === 'vente' || r.projet === 'location') && r.elec === 'moins15');
     if ($('#consuel-ans')) $('#consuel-ans').textContent = ansConsuel(r.projet);
-    montrer('[data-si=piscine]', !libre && ['maison', 'immeuble', 'autre'].indexOf(r.type) !== -1);
-    if ($('#lead-recap')) $('#lead-recap').textContent = libre ? 'Quelques infos pour la visite.' : 'Vérifiez la liste et les infos pour la visite.';
-    montrer('[data-si=complement]', !audit && (r.type === 'appartement' || r.copro === 'oui'));
+    // piscine, complément d'adresse, mail du propriétaire, message… retirés le 01/12/2026 (appli allégée au maximum)
+    if ($('#lead-recap')) $('#lead-recap').textContent = libre ? 'Vos disponibilités pour la visite.' : 'Vérifiez la liste, puis vos disponibilités.';
     var avecExistants = r.projet === 'vente' || r.projet === 'location';
     montrer('[data-si=recents]', avecExistants);
     montrer('#existants', val('recents') === 'oui' && avecExistants);
     montrer('[data-si=dpe-audit]', r.projet === 'audit');   // audit : juste « Un DPE a-t-il été fait ? », rien d'obligatoire
-    montrer('[data-si=email-proprio]', val('devis') === 'proprio');
   }
 
   /* ---------- secteur ---------- */
@@ -566,7 +564,7 @@
   function majQui() {
     var autre = val('qui') === 'autre';
     $('#lbl-nom').textContent = val('qui') === 'entreprise' ? "Nom de l'entreprise" : (autre ? 'Votre nom' : 'Nom');
-    $('#bloc-contact').hidden = autre;
+    if ($('#bloc-contact')) $('#bloc-contact').hidden = autre;   // « Votre nom (facultatif) » retiré le 01/12/2026
     $('#agence').setAttribute('autocomplete', autre ? 'name' : 'organization');
   }
   function ouvrirMoi() { $('#moi').hidden = true; $('#moi-champs').hidden = false; }

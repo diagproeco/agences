@@ -376,14 +376,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
           </div>
         </fieldset>
 
-        <fieldset class="q" data-si="piscine" hidden>
-          <legend>Piscine privative ?</legend>
-          <div class="tiles cols2">
-            <label class="tile sm"><input type="radio" name="piscine" value="oui"><span>Oui</span></label>
-            <label class="tile sm"><input type="radio" name="piscine" value="non"><span>Non</span></label>
-          </div>
-        </fieldset>
-
         <fieldset class="q" data-si="dpe-audit" hidden>
           <legend>Un DPE a-t-il été fait depuis le 1er juillet 2021 ?</legend>
           <p class="hint">Pas besoin de nous l'envoyer : nous le retrouvons.</p>
@@ -414,7 +406,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
       <!-- Étape 4 -->
       <div class="step" data-step="4" hidden>
         <h2 class="h1" tabindex="-1">Récapitulatif</h2>
-        <p class="lead" id="lead-recap">Vérifiez la liste et les infos pour la visite.</p>
+        <p class="lead" id="lead-recap">Vérifiez la liste, puis vos disponibilités.</p>
 
         <section class="card" data-si="liste">
           <h3 class="h2">Diagnostics à prévoir</h3>
@@ -430,16 +422,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
 
         <section class="card">
           <h3 class="h2">Pour la visite</h3>
-          <div class="field" style="margin-top:12px"><label class="lbl" for="proprio">Propriétaire ou occupant <span class="opt">(facultatif)</span></label><input type="text" id="proprio" name="proprio" autocomplete="off"></div>
-          <div class="field"><label class="lbl" for="telProprio">Son téléphone <span class="opt">(facultatif)</span></label><input type="tel" id="telProprio" name="telProprio" autocomplete="off" inputmode="tel"></div>
-          <fieldset class="q" style="margin-bottom:16px">
-            <legend>Les clés sont chez vous ?</legend>
-            <div class="tiles cols2">
-              <label class="tile sm"><input type="radio" name="cles" value="oui"><span>Oui</span></label>
-              <label class="tile sm"><input type="radio" name="cles" value="non"><span>Non</span></label>
-            </div>
-          </fieldset>
-          <fieldset class="q" style="margin-bottom:16px">
+          <!-- Allégé le 01/12/2026 à la demande de Geoffrey : plus de champs facultatifs à écrire, plus de clés ni de « devis au nom de » -->
+          <fieldset class="q" style="margin:12px 0 0">
             <legend>Disponibilités</legend>
             <div class="tiles cols2">
               <label class="tile sm"><input type="radio" name="dispo" value="asap"><span>Dès que possible</span></label>
@@ -448,15 +432,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
               <label class="tile sm"><input type="radio" name="dispo" value="convenir"><span>À convenir</span></label>
             </div>
           </fieldset>
-          <fieldset class="q" style="margin-bottom:16px">
-            <legend>Devis au nom de</legend>
-            <div class="tiles cols2">
-              <label class="tile sm"><input type="radio" name="devis" value="agence"><span>À mon nom</span></label>
-              <label class="tile sm"><input type="radio" name="devis" value="proprio"><span>Le propriétaire</span></label>
-            </div>
-          </fieldset>
-          <div class="field" data-si="email-proprio" hidden><label class="lbl" for="emailProprio">E-mail du propriétaire <span class="opt">(facultatif)</span></label><input type="email" id="emailProprio" name="emailProprio" autocomplete="off" inputmode="email"><p class="err" data-err="emailProprio" hidden>Cette adresse mail ne semble pas valide.</p></div>
-          <div class="field" style="margin-bottom:0"><label class="lbl" for="message">Message <span class="opt">(facultatif)</span></label><textarea id="message" name="message" placeholder="Accès, digicode, précisions…"></textarea></div>
         </section>
 
       </div>
@@ -480,10 +455,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
               <div><label class="lbl" for="cp">Code postal</label><input type="text" id="cp" name="cp" inputmode="numeric" maxlength="5" autocomplete="off"></div>
               <div><label class="lbl" for="ville">Ville</label><input type="text" id="ville" name="ville" autocomplete="off"></div>
             </div>
-            <div class="field" data-si="complement" hidden style="margin-top:10px">
-              <label class="lbl" for="complement">Complément <span class="opt">(bâtiment, étage, n° de lot)</span></label>
-              <input type="text" id="complement" name="complement" autocomplete="off">
-            </div>
             <p class="err" data-err="adresse" hidden>Indiquez l'adresse, le code postal et la ville.</p>
             <div class="note" id="zone-note" hidden></div>
           </div>
@@ -504,7 +475,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
               </div>
             </fieldset>
             <div class="field"><label class="lbl" for="agence" id="lbl-nom">Nom</label><input type="text" id="agence" name="agence" autocomplete="organization"><p class="err" data-err="agence" hidden>Indiquez le nom.</p></div>
-            <div class="field" id="bloc-contact"><label class="lbl" for="contact">Votre nom <span class="opt">(facultatif)</span></label><input type="text" id="contact" name="contact" autocomplete="name"></div>
             <div class="field"><label class="lbl" for="email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email"><p class="err" data-err="email" hidden>Indiquez une adresse mail valide : le devis y sera envoyé.</p></div>
             <div class="field"><label class="lbl" for="tel">Téléphone</label><input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="tel"><p class="err" data-err="tel" hidden>Indiquez un numéro de téléphone.</p></div>
           </div>
@@ -569,7 +539,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
     <button type="button" class="btn js-partager js-equipe" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>Partager l'appli</button>
     <input type="text" id="partage-lien" readonly value="https://diagproeco.github.io/agences/installer" aria-label="Lien pour installer l'appli, à copier" hidden>
   </div>
-  <p class="foot">Diagproeco · 423 Grande Rue, 01340 Attignat · <a href="https://diagproeco.fr">diagproeco.fr</a><br><span id="version">Version 1.23</span></p>
+  <p class="foot">Diagproeco · 423 Grande Rue, 01340 Attignat · <a href="https://diagproeco.fr">diagproeco.fr</a><br><span id="version">Version 1.24</span></p>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -580,7 +550,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
   </div>
 </div>
 
-<script src="regles.js?v=1.9"></script>
-<script src="app.js?v=1.9"></script>
+<script src="regles.js?v=2.0"></script>
+<script src="app.js?v=2.0"></script>
 </body>
 </html>
