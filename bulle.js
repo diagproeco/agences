@@ -152,7 +152,7 @@
       '<div class="msgs" aria-live="polite"></div>' +
       '<form class="composer" hidden><textarea rows="1" maxlength="500" placeholder="Votre question…" aria-label="Votre question"></textarea>' +
         '<button class="send" type="submit" aria-label="Envoyer la question">' + ICON_SEND + '</button></form>' +
-      '<p class="foot">Réponses automatiques et indicatives : Geoffrey confirme tout dans le devis.' +
+      '<p class="foot">Réponses automatiques et indicatives : Diagproeco confirme tout dans le devis.' +
         (/^https:\/\//.test(CFG.viePrivee) ? '<a href="' + CFG.viePrivee + '" target="_blank" rel="noopener">Vie privée</a>' : '') + '</p>' +
     '</section>';
 
@@ -247,7 +247,8 @@
   /* ---------- devis guidé (sans IA) ---------- */
   function hab(r) { return ['maison', 'appartement', 'immeuble', 'autre', 'mixte'].indexOf(r.type) !== -1; }
   function bienDecrit(r) { return ['vente', 'location', 'travaux', 'audit'].indexOf(r.projet) !== -1; }
-  var TRANCHES = [['moins50', 'Moins de 50 m²'], ['50_100', '50 à 100 m²'], ['100_150', '100 à 150 m²'], ['plus150', 'Plus de 150 m²']];
+  var TRANCHES = [['moins30', 'Moins de 30 m²'], ['30_60', '30 à 60 m²'], ['60_90', '60 à 90 m²'], ['90_120', '90 à 120 m²'], ['120_160', '120 à 160 m²'], ['160_200', '160 à 200 m²'], ['200_240', '200 à 240 m²'], ['plus240', 'Plus de 240 m²']];
+  var TRANCHES_DEP = [['moins30', 'Moins de 30 m²'], ['30_60', '30 à 60 m²'], ['60_90', '60 à 90 m²'], ['90_120', '90 à 120 m²'], ['plus120', 'Plus de 120 m²']];
   var ETAPES = [
     { id: 'projet', q: "C'est pour quel projet ?", opts: function () {
       return [['vente', 'Vente'], ['location', 'Location'], ['travaux', 'Travaux ou rénovation'], ['construction', 'Construction neuve'], ['audit', 'Audit énergétique'], ['autre', 'Autre']];
@@ -267,7 +268,7 @@
     { id: 'pieces', q: 'Combien de pièces principales (séjour et chambres) ?', si: function (r) { return bienDecrit(r) && hab(r); },
       opts: function () { return [['1', '1 pièce'], ['2', '2 pièces'], ['3', '3 pièces'], ['4', '4 pièces'], ['5', '5 pièces'], ['6plus', '6 pièces ou plus']]; } },
     { id: 'dependances', q: 'Et les dépendances (garage, cave, grenier, abri, grange…), à peu près ?', si: bienDecrit,
-      opts: function () { return [['aucune', 'Pas de dépendance']].concat(TRANCHES); } },
+      opts: function () { return [['aucune', 'Pas de dépendance']].concat(TRANCHES_DEP); } },
     { id: 'elec', q: "L'installation électrique a plus de 15 ans ?", si: function (r) { return (r.projet === 'vente' || r.projet === 'location') && hab(r); },
       opts: function () { return [['plus15', 'Plus de 15 ans'], ['moins15', 'Moins de 15 ans'], ['nsp', 'Je ne sais pas']]; } },
     { id: 'consuel', si: function (r) { return (r.projet === 'vente' || r.projet === 'location') && hab(r) && r.elec === 'moins15'; },
@@ -288,7 +289,7 @@
   function demarrerDevis() {
     S.phase = 'devis'; S.rep = {}; S.step = -1; save();
     montrerSaisie(false); retirerEnAttente();
-    say('bot', 'Très bien. Quelques questions rapides, puis Geoffrey vous envoie le devis, gratuit, sous 2 h en semaine.');
+    say('bot', 'Très bien. Quelques questions rapides, puis Diagproeco vous envoie le devis, gratuit, sous 2 h en semaine.');
     suivante();
   }
   function suivante() {
@@ -307,7 +308,7 @@
       S.rep[et.id] = o.v; S.rep[et.id + '_l'] = o.l; save();
       say('me', o.l);
       if (et.id === 'type' && S.rep.projet === 'audit' && o.v === 'autre') {
-        say('info', "L'audit énergétique de Diagproeco concerne les maisons et les bâtiments d'un seul logement. Décrivez votre bien dans le message : Geoffrey vous dira ce qui est possible.");
+        say('info', "L'audit énergétique de Diagproeco concerne les maisons et les bâtiments d'un seul logement. Décrivez votre bien dans le message : Diagproeco vous dira ce qui est possible.");
       }
       suivante();
     });
@@ -607,7 +608,7 @@
 
     f.c.addEventListener('submit', function (e) {
       e.preventDefault();
-      var MANQUE = "Indiquez le numéro et la rue (ou le lieu-dit) : Geoffrey en a besoin pour le devis.";
+      var MANQUE = "Indiquez le numéro et la rue (ou le lieu-dit) : Diagproeco en a besoin pour le devis.";
       if (rueChoisie) {
         var n = propre(f.v('num'));
         if (n && !/^\d{1,4}\s*(bis|ter|quater|[a-z])?$/i.test(n)) return f.erreur('Indiquez seulement le numéro, par exemple 12 ou 12 bis.', 'num');
@@ -716,7 +717,7 @@
       S.rep.anciens = 'oui'; S.rep.existants = ex; save();
       f.c.remove();
       say('me', Object.keys(ex).map(function (c) { return R.nom(c, r.projet, r.copro) + ' (' + R.fmtIso(ex[c].date) + ')'; }).join(', '));
-      say('bot', 'Merci. Voici où en sont vos diagnostics :\n' + bilanAnciens(S.rep).join('\n') + '\nGardez les rapports : Geoffrey vous les demandera pour vérifier.');
+      say('bot', 'Merci. Voici où en sont vos diagnostics :\n' + bilanAnciens(S.rep).join('\n') + '\nGardez les rapports : Diagproeco vous les demandera pour vérifier.');
       suivante();
     });
   }
@@ -766,7 +767,7 @@
         if (r.consuel === 'oui') {
           res.infos.push('Votre attestation Consuel de moins de ' + (r.projet === 'location' ? '6' : '3') + ' ans remplace le diagnostic électricité : gardez-la pour le dossier.');
         } else {
-          res.liste.push({ code: 'elec', nom: R.nom('elec', r.projet, r.copro), statut: 'confirm', raison: "Installation de moins de 15 ans sans attestation Consuel récente : Geoffrey vous dira s'il faut le diagnostic" });
+          res.liste.push({ code: 'elec', nom: R.nom('elec', r.projet, r.copro), statut: 'confirm', raison: "Installation de moins de 15 ans sans attestation Consuel récente : Diagproeco vous dira s'il faut le diagnostic" });
         }
       }
       if (r.existants && Object.keys(r.existants).length) res.liste = R.fusion(res.liste, r.existants, r.projet);
@@ -794,7 +795,7 @@
     if (valides.length) t.push('Déjà valable, pas à refaire : ' + valides.map(function (x) { return x.nom; }).join(', ') + '.');
     autres.forEach(function (x) { t.push((x.statut === 'confirm' ? 'À confirmer : ' : 'Selon le cas : ') + x.nom + (x.raison ? ' (' + minuscule(x.raison) + ')' : '')); });
     d.infos.forEach(function (i) { t.push(i); });
-    t.push('Geoffrey vous confirme la liste exacte dans le devis.');
+    t.push('Diagproeco vous confirme la liste exacte dans le devis.');
     return t.join('\n');
   }
   function lignesDemande(r) {
@@ -834,11 +835,11 @@
     if (SANS_IA) {
       S.phase = 'rappelQ'; save();
       montrerSaisie(false); retirerEnAttente();
-      say('bot', 'Écrivez votre question et laissez votre numéro : Geoffrey vous rappelle (du lundi au vendredi de 8 h 30 à 20 h, le samedi de 9 h à 12 h).');
+      say('bot', 'Écrivez votre question et laissez votre numéro : Diagproeco vous rappelle (du lundi au vendredi de 8 h 30 à 20 h, le samedi de 9 h à 12 h).');
       return formRappel(true);
     }
     S.phase = 'question'; save();
-    say('bot', 'Posez votre question, je vous réponds tout de suite. Je suis une IA : mes réponses sont indicatives, Geoffrey confirme tout dans le devis.');
+    say('bot', 'Posez votre question, je vous réponds tout de suite. Je suis une IA : mes réponses sont indicatives, Diagproeco confirme tout dans le devis.');
     suiteQuestion(true);
   }
   function suiteQuestion(premiere) {
@@ -859,7 +860,7 @@
   }
   function limite(silencieux) {
     montrerSaisie(false);
-    if (!silencieux) say('bot', 'Pour aller plus loin, le plus simple est que Geoffrey vous réponde directement.');
+    if (!silencieux) say('bot', 'Pour aller plus loin, le plus simple est que Diagproeco vous réponde directement.');
     chips([{ v: 'devis', l: 'Faire mon devis', cls: 'main' }, { v: 'rappel', l: 'Être rappelé', cls: 'ghost' }], function (o) {
       say('me', o.l);
       if (o.v === 'devis') demarrerDevis(); else demarrerRappel();
@@ -901,9 +902,9 @@
     if (code === 'essai') {
       say('info', "Sur cette page d'essai, l'IA ne répond pas : elle se teste dans la démo Claude, et sera branchée à la mise en ligne.");
     } else if (code === 'rate_limited' || code === 'limite') {
-      say('info', 'Beaucoup de questions en ce moment. Réessayez dans une minute, ou laissez votre numéro : Geoffrey vous rappelle.');
+      say('info', 'Beaucoup de questions en ce moment. Réessayez dans une minute, ou laissez votre numéro : Diagproeco vous rappelle.');
     } else {
-      say('info', 'Je ne peux pas répondre pour le moment. Laissez votre question et votre numéro : Geoffrey vous rappelle.');
+      say('info', 'Je ne peux pas répondre pour le moment. Laissez votre question et votre numéro : Diagproeco vous rappelle.');
     }
     chips([{ v: 'rappel', l: 'Être rappelé', cls: 'main' }, { v: 'devis', l: 'Faire mon devis', cls: 'ghost' }], function (o) {
       say('me', o.l);
@@ -953,7 +954,7 @@
   function demarrerRappel() {
     S.phase = 'rappel'; save();
     montrerSaisie(false); retirerEnAttente();
-    say('bot', 'Laissez votre numéro : Geoffrey vous rappelle (du lundi au vendredi de 8 h 30 à 20 h, le samedi de 9 h à 12 h).');
+    say('bot', 'Laissez votre numéro : Diagproeco vous rappelle (du lundi au vendredi de 8 h 30 à 20 h, le samedi de 9 h à 12 h).');
     formRappel();
   }
   /* questionDabord : sur le site sans IA, « Poser une question » arrive ici, la question en premier et obligatoire */
@@ -1063,8 +1064,8 @@
       bulle.retirer();
       if (rep && rep.ok) {
         S.phase = 'fini'; save();
-        if (type === 'devis') say('bot', "C'est envoyé, merci ! Geoffrey vous répond sous 2 h en semaine, par mail à " + S.rep.email + '.');
-        else say('bot', "C'est noté, merci ! Geoffrey vous rappelle au " + S.rappel.tel + '.');
+        if (type === 'devis') say('bot', "C'est envoyé, merci ! Diagproeco vous répond sous 2 h en semaine, par mail à " + S.rep.email + '.');
+        else say('bot', "C'est noté, merci ! Diagproeco vous rappelle au " + S.rappel.tel + '.');
         if (APERCU) mailBox(rep.sujet, rep.corps);
         fin();
       } else {

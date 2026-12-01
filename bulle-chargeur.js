@@ -14,7 +14,7 @@
   if (window.__bulleChargeur) return;
   window.__bulleChargeur = true;
   var BASE = 'https://diagproeco.github.io/agences/';
-  var VERSION = '1.3';
+  var VERSION = '1.4';
   window.BULLE_CONFIG = Object.assign({
     mode: 'site',
     ia: true,

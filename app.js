@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.33';
+  var VERSION = '1.34';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -595,7 +595,7 @@
     $('#succes-texte').innerHTML = attente
       ? "Pas de réseau pour le moment : la demande partira toute seule dès qu'il revient, à la prochaine ouverture de l'appli. " +
         'Vous recevrez alors un mail de confirmation à ' + mail + '.'
-      : 'Geoffrey vous envoie le devis <b>' + esc(CONFIG.delaiDevis) + '</b>.' +
+      : 'Diagproeco vous envoie le devis <b>' + esc(CONFIG.delaiDevis) + '</b>.' +
         (accuse ? '<br>Un mail de confirmation vient de partir à ' + mail + '.' : '');
     $('#recap').innerHTML =
       '<p><b>' + esc(p.projet + ' · ' + p.type) + '</b></p>' +
@@ -813,7 +813,7 @@
       return '- ' + R.nom(code, ctx, '') + (store[code].date ? ' du ' + R.fmtIso(store[code].date) : '');
     });
     var sujet = 'Rapports récents' + (adresse ? ' – ' + adresse : '');
-    var corps = 'Bonjour Geoffrey,\n\nVoici mes rapports récents' + (adresse ? ' pour le bien : ' + adresse : '') + '.\n' +
+    var corps = 'Bonjour,\n\nVoici mes rapports récents' + (adresse ? ' pour le bien : ' + adresse : '') + '.\n' +
       (lignes.length ? '\n' + lignes.join('\n') + '\n' : '') + '\n(Pensez à joindre vos rapports, PDF ou photos.)\n';
     return 'mailto:' + MAIL_RAPPORTS + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
   }
