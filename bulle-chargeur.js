@@ -7,6 +7,7 @@
  * - bulle.js : la bulle
  * IA branchée le 30/11/2026 : les questions vont au « Relais IA bulle Diagproeco » (clé API rangée dans ses propriétés),
  * les demandes de devis et de rappel au relais de l'appli agences. Pour couper l'IA : ia: false.
+ * 01/12/2026 : deux correctifs du site posés ici, car ce chargeur est sur toutes les pages (voir en bas).
  */
 (function () {
   'use strict';
@@ -34,4 +35,31 @@
   }
   if (document.body) charger(0);
   else document.addEventListener('DOMContentLoaded', function () { charger(0); });
+
+  /* 01/12/2026 - Correctifs du site :
+   * 1. Le bouton « Devis en ligne » de l'en-tête menait à l'accueil sans descendre au formulaire
+   *    (sur téléphone, rien ne se passait) : il descend au formulaire (#devis), comme « Demander mon devis ».
+   *    Sur une page qui a le formulaire, le lien reste sur la page, pour garder le gclid de Google Ads.
+   * 2. Le petit bouton « Cookies » ne flotte plus à l'écran (on croyait le cookie pas accepté) :
+   *    il est en bas de page, comme l'annonce le bandeau.
+   */
+  function reparerLiensDevis() {
+    var ici = !!document.getElementById('devis');
+    var liens = document.querySelectorAll('a[href]');
+    for (var i = 0; i < liens.length; i++) {
+      var a = liens[i], u;
+      try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { continue; }
+      if (u.hostname.replace(/^www\./, '') !== 'diagproeco.fr' || (u.pathname !== '/' && u.pathname !== '')) continue;
+      var versDevis = u.hash === '#devis' || (!u.hash && !u.search && /devis en ligne/i.test(a.textContent || ''));
+      if (versDevis) a.setAttribute('href', ici ? '#devis' : 'https://diagproeco.fr/#devis');
+    }
+  }
+  var styleCookies = document.createElement('style');
+  styleCookies.textContent = '#dpe-cookies-gerer{position:static!important;left:auto!important;right:auto!important;' +
+    'top:auto!important;bottom:auto!important;transform:none!important;z-index:auto!important;display:block;margin:14px auto 20px!important}';
+  (document.head || document.documentElement).appendChild(styleCookies);
+  function lancerCorrectifs() { try { reparerLiensDevis(); } catch (e) { /* rien */ } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancerCorrectifs);
+  else lancerCorrectifs();
+  window.addEventListener('load', lancerCorrectifs);
 })();
