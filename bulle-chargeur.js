@@ -159,4 +159,37 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancerAdresse);
   else lancerAdresse();
   window.addEventListener('load', lancerAdresse);
+
+  /* 5. Formulaire de devis du site = l'appli de devis (choix du 01/12/2026) : mêmes questions et mêmes mails
+   *    que l'appli, en vente comme en location. L'ancien formulaire reste dans la page, caché.
+   *    Quand l'appli dit que la demande est partie, on la compte dans Google Ads par le même chemin qu'avant
+   *    (avec l'accord cookies du visiteur). La bulle se cache tant que l'appli est à l'écran.
+   */
+  var APPLI = 'https://diagproeco.github.io/agences/';
+  function mettreAppli() {
+    var f = formulaireDevis(); if (!f) return;
+    var bloc = (f.closest && f.closest('.ui-nex-forms-container')) || f;
+    if (!bloc.parentNode || bloc.getAttribute('data-dpe-appli')) return;
+    bloc.setAttribute('data-dpe-appli', '1');
+    var cadre = document.createElement('iframe');
+    cadre.src = APPLI + '?depuis=site';
+    cadre.title = 'Votre demande de devis Diagproeco';
+    cadre.style.cssText = 'display:block;width:100%;max-width:640px;margin:0 auto 24px;border:0;border-radius:14px;' +
+      'background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18);height:calc(100vh - 24px);height:calc(100svh - 24px);max-height:880px;min-height:520px';
+    bloc.parentNode.insertBefore(cadre, bloc);
+    bloc.style.setProperty('display', 'none', 'important');
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) {
+        var hote = document.getElementById('bulle-diagproeco');
+        if (hote) hote.style.display = e[0].isIntersecting ? 'none' : '';
+      }, { threshold: 0.25 }).observe(cadre);
+    }
+  }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== 'https://diagproeco.github.io' || !e.data || e.data.diagproeco !== 'devis-envoye' || e.data.attente) return;
+    try { if (window.jQuery) window.jQuery(document).trigger('NEXForms_entry_submission'); } catch (err) { /* rien */ }
+  });
+  function lancerAppli() { try { mettreAppli(); } catch (e) { /* rien */ } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancerAppli);
+  else lancerAppli();
 })();
