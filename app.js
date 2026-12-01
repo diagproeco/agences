@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.21';
+  var VERSION = '1.22';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -99,7 +99,7 @@
     montrer('[data-si=consuel]', hab && !libre && (r.projet === 'vente' || r.projet === 'location') && r.elec === 'moins15');
     if ($('#consuel-ans')) $('#consuel-ans').textContent = ansConsuel(r.projet);
     montrer('[data-si=piscine]', !libre && ['maison', 'immeuble', 'autre'].indexOf(r.type) !== -1);
-    if ($('#lead-recap')) $('#lead-recap').textContent = libre ? 'Quelques infos pour la visite, puis vos coordonnées.' : 'Vérifiez la liste, puis vos coordonnées.';
+    if ($('#lead-recap')) $('#lead-recap').textContent = libre ? 'Quelques infos pour la visite.' : 'Vérifiez la liste et les infos pour la visite.';
     montrer('[data-si=complement]', !audit && (r.type === 'appartement' || r.copro === 'oui'));
     var avecExistants = r.projet === 'vente' || r.projet === 'location';
     montrer('[data-si=recents]', avecExistants);
@@ -310,15 +310,17 @@
   function diagnosticsCoches() { return S.liste.concat(S.autres).filter(estCoche); }
 
   /* ---------- étapes ---------- */
-  var TITRES = ['', 'Votre besoin', 'Le bien', 'Descriptif', 'Récapitulatif'];
+  // 5 écrans : les coordonnées ont le leur, tout à la fin, après le récapitulatif (demandé par Geoffrey le 01/12/2026)
+  var TITRES = ['', 'Votre besoin', 'Le bien', 'Descriptif', 'Récapitulatif', 'Vos coordonnées'];
+  var DERNIERE = TITRES.length - 1;
   function allerA(n, sansDefiler) {
     S.step = n;
     $$('.step').forEach(function (s) { s.hidden = +s.getAttribute('data-step') !== n; });
     $('#prog-tit').textContent = TITRES[n];
-    $('#prog-num').textContent = 'Étape ' + n + ' sur 4';
-    $('#prog-fill').style.width = (n * 25) + '%';
+    $('#prog-num').textContent = 'Étape ' + n + ' sur ' + DERNIERE;
+    $('#prog-fill').style.width = Math.round(n * 100 / DERNIERE) + '%';
     $('#btn-retour').hidden = n === 1;
-    $('#btn-suivant').textContent = n === 4 ? 'Envoyer la demande' : 'Continuer';
+    $('#btn-suivant').textContent = n === DERNIERE ? 'Envoyer la demande' : 'Continuer';
     if (n === 3) preparerExistants();
     if (n === 4) rendreListe();
     conditions();
@@ -359,9 +361,12 @@
       if (consuelVisible() && !val('consuel')) err.push('consuel');
     }
     if (n === 4) {
-      // dans l'ordre de l'écran : la liste, la visite, puis les coordonnées (tout en bas, juste avant Envoyer)
+      // récapitulatif : la liste, puis la visite
       if (['autre', 'audit'].indexOf(val('projet')) === -1 && !diagnosticsCoches().length) err.push('liste');
       if (val('devis') === 'proprio' && val('emailProprio') && !EMAIL_RE.test(val('emailProprio'))) err.push('emailProprio');
+    }
+    if (n === 5) {
+      // dernier écran : les coordonnées, juste avant Envoyer
       if (!val('agence')) err.push('agence');
       if (!EMAIL_RE.test(val('email'))) err.push('email');
       if (val('tel').replace(/\D/g, '').length < 10) err.push('tel');
@@ -378,7 +383,7 @@
     return true;
   }
   function suivant() {
-    if (S.step < 4) { if (valider(S.step)) allerA(S.step + 1); }
+    if (S.step < DERNIERE) { if (valider(S.step)) allerA(S.step + 1); }
     else envoyer();
   }
 
@@ -434,7 +439,9 @@
   }
 
   function envoyer() {
-    if (S.envoi || !valider(4)) return;
+    if (S.envoi) return;
+    if (!valider(4)) { allerA(4); valider(4); return; }   // la liste ou la visite ne va pas : retour au récapitulatif
+    if (!valider(5)) return;
     var p = construire();
     p.id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     memoriserAgence();
@@ -597,7 +604,7 @@
       S.existants = b.existants || {}; S.coches = b.coches || {}; S.adresse = b.adresse || null; S.ctxEx = null;
       $('#bandeau-brouillon').hidden = true;
       majZone();
-      allerA(Math.min(Math.max(+b.step || 1, 1), 4));
+      allerA(Math.min(Math.max(+b.step || 1, 1), DERNIERE));
     };
     $('#brouillon-non').onclick = function () { effacerBrouillon(); $('#bandeau-brouillon').hidden = true; };
   }

@@ -225,7 +225,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
   <!-- ============ DEMANDE DE DEVIS ============ -->
   <section id="vue-devis" role="tabpanel" aria-labelledby="tab-devis">
     <div class="progress" id="progress">
-      <div class="lab"><b id="prog-tit">Votre besoin</b><span id="prog-num">Étape 1 sur 4</span></div>
+      <div class="lab"><b id="prog-tit">Votre besoin</b><span id="prog-num">Étape 1 sur 5</span></div>
       <div class="track"><div class="fill" id="prog-fill"></div></div>
     </div>
 
@@ -433,7 +433,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
       <!-- Étape 4 -->
       <div class="step" data-step="4" hidden>
         <h2 class="h1" tabindex="-1">Récapitulatif</h2>
-        <p class="lead" id="lead-recap">Vérifiez la liste, puis vos coordonnées.</p>
+        <p class="lead" id="lead-recap">Vérifiez la liste et les infos pour la visite.</p>
 
         <section class="card" data-si="liste">
           <h3 class="h2">Diagnostics à prévoir</h3>
@@ -478,14 +478,20 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
           <div class="field" style="margin-bottom:0"><label class="lbl" for="message">Message <span class="opt">(facultatif)</span></label><textarea id="message" name="message" placeholder="Accès, digicode, précisions…"></textarea></div>
         </section>
 
+      </div>
+
+      <!-- Étape 5 : les coordonnées, sur un écran à part, tout à la fin -->
+      <div class="step" data-step="5" hidden>
+        <h2 class="h1" tabindex="-1">Vos coordonnées</h2>
+        <p class="lead">Dernière étape : où vous envoyer le devis ?</p>
+
         <section class="card">
-          <h3 class="h2">Vos coordonnées</h3>
           <div class="moi" id="moi" hidden>
             <p id="moi-texte"></p>
             <button type="button" class="linkbtn" id="moi-modifier">Modifier</button>
           </div>
           <div id="moi-champs">
-            <fieldset class="q" style="margin:12px 0 16px">
+            <fieldset class="q" style="margin:0 0 16px">
               <legend>Vous êtes</legend>
               <div class="tiles cols2">
                 <label class="tile sm"><input type="radio" name="qui" value="entreprise"><span>Une entreprise</span></label>
@@ -558,7 +564,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
     <button type="button" class="btn js-partager js-equipe" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>Partager l'appli</button>
     <input type="text" id="partage-lien" readonly value="https://diagproeco.github.io/agences/installer" aria-label="Lien pour installer l'appli, à copier" hidden>
   </div>
-  <p class="foot">Diagproeco · 423 Grande Rue, 01340 Attignat · <a href="https://diagproeco.fr">diagproeco.fr</a><br><span id="version">Version 1.21</span></p>
+  <p class="foot">Diagproeco · 423 Grande Rue, 01340 Attignat · <a href="https://diagproeco.fr">diagproeco.fr</a><br><span id="version">Version 1.22</span></p>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -569,7 +575,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
   </div>
 </div>
 
-<script src="regles.js?v=1.7"></script>
-<script src="app.js?v=1.7"></script>
+<script src="regles.js?v=1.8"></script>
+<script src="app.js?v=1.8"></script>
 </body>
 </html>
