@@ -204,6 +204,7 @@
       }
       ajoute('erp', 'oblig', 'À moins de 6 mois de la signature');
       if (r.copro === 'oui') ajoute('carrez', 'oblig', 'Lot de copropriété');
+      else if (!r.copro) ajoute('carrez', 'cond', 'Si le bien est en copropriété');   // copropriété plus demandée dans l'appli (01/12/2026)
       infos.push('Termites, mérule et bruit des aérodromes dépendent de la commune : nous vérifions pour vous.');
     } else if (r.projet === 'location') {
       ajoute('dpe', 'oblig', 'Toujours obligatoire');

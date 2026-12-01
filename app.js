@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.27';
+  var VERSION = '1.28';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -87,7 +87,8 @@
     if (t && (audit ? TYPES_AUDIT.indexOf(t) === -1 : t === 'mixte')) setVal('type', '');
     montrer('[data-si=pas-audit]', !audit);
     montrer('[data-si=audit-bien]', audit);
-    montrer('[data-si=copro]', !audit);
+    montrer('[data-si=copro]', false);   // copropriété : plus demandée, le Carrez est proposé dans la liste (01/12/2026)
+    if (val('copro')) setVal('copro', '');
     var r = reponses();
     var hab = !r.type || ['maison', 'appartement', 'immeuble', 'autre'].indexOf(r.type) !== -1;
     var autre = r.projet === 'autre';   // « Autre » : la personne écrit sa demande
@@ -385,7 +386,6 @@
     if (n === 1 && val('projet') === 'autre' && !val('autreDemande')) err.push('autreDemande');
     if (n === 2) {
       if (!val('type')) err.push('type');
-      if (!val('copro') && val('projet') !== 'audit') err.push('copro');   // audit : hors copropriété d'office
     }
     if (n === 3) {
       if (!val('construction')) err.push('construction');
