@@ -139,4 +139,24 @@
   }
   document.addEventListener('click', surAction, true);
   document.addEventListener('change', surAction, true);
+
+  /* 4. Formulaire de devis du site : l'adresse du bien (adresse, code postal et ville) est demandée à la fin,
+   *    avec le nom, le mail et le téléphone. Les champs sont seulement déplacés : ils partent toujours avec la demande.
+   */
+  function adresseALaFin() {
+    var f = formulaireDevis(); if (!f) return;
+    var nom = f.querySelector('input[name^="votre_nom"]'); if (!nom || !nom.closest) return;
+    var etapeFin = nom.closest('.step'), champNom = nom.closest('.form_field');
+    if (!etapeFin || !champNom || !champNom.parentNode) return;
+    ['ladresse_du_bien', 'le_code_postal'].forEach(function (n) {
+      var i = f.querySelector('input[name^="' + n + '"]');
+      var champ = i && i.closest('.form_field');
+      if (!champ || etapeFin.contains(champ)) return;
+      champNom.parentNode.insertBefore(champ, champNom);
+    });
+  }
+  function lancerAdresse() { try { adresseALaFin(); } catch (e) { /* rien */ } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancerAdresse);
+  else lancerAdresse();
+  window.addEventListener('load', lancerAdresse);
 })();
