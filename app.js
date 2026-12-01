@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.25';
+  var VERSION = '1.26';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -897,5 +897,21 @@
     if ($('#version')) $('#version').textContent = 'Version ' + VERSION;
     surveillerMaj();
   }
+  /* ---------- dans le site diagproeco.fr : le formulaire de devis du site est cette appli (01/12/2026) ---------- */
+  // Ouverte dans une page du site, l'appli ne propose pas de s'installer, et prévient le site quand la demande
+  // est partie : le site la compte alors dans Google Ads, comme l'ancien formulaire (avec l'accord cookies du visiteur).
+  var DANS_SITE = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+  if (DANS_SITE) {
+    var styleSite = document.createElement('style');
+    styleSite.textContent = '.js-installer,#bandeau-installer,.js-partager{display:none!important}';
+    document.head.appendChild(styleSite);
+    TELEPHONE = false;
+    var succesAppli = succes;
+    succes = function (p, attente, accuse) {
+      succesAppli(p, attente, accuse);
+      try { window.parent.postMessage({ diagproeco: 'devis-envoye', projet: p.projet, attente: !!attente }, '*'); } catch (e) { /* rien */ }
+    };
+  }
+
   init();
 })();
