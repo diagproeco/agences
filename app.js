@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.26';
+  var VERSION = '1.27';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -262,6 +262,40 @@
       (v.note ? '<p class="ex-note">' + esc(v.note) + '</p>' : '');
   }
 
+  /* ---------- diagnostics déjà faits, écran 3 : de simples cases, sans date ni résultat (01/12/2026) ---------- */
+  // DPE fait après le 1er juillet 2021, amiante fait après le 1er avril 2013, plomb sans plomb,
+  // électricité et gaz de moins de 3 ans (6 ans pour une location, durée de validité en location).
+  var EX_SIMPLES = ['dpe', 'amiante', 'plomb', 'elec', 'gaz'];
+  function critereExistant(code, ctx) {
+    var ans = ctx === 'location' ? 6 : 3;
+    return {
+      dpe: 'DPE fait après le 1er juillet 2021',
+      amiante: 'Amiante fait après le 1er avril 2013',
+      plomb: 'Plomb (CREP) : absence de plomb',
+      elec: 'Électricité de moins de ' + ans + ' ans',
+      gaz: 'Gaz de moins de ' + ans + ' ans'
+    }[code] || '';
+  }
+  function construireExistantsSimples(conteneur, ctx, store, surChange) {
+    conteneur.innerHTML = '';
+    EX_SIMPLES.filter(function (code) { return (R.CODES_VALIDITE[ctx] || []).indexOf(code) !== -1; }).forEach(function (code) {
+      var e = store[code] || (store[code] = { on: false, date: '', resultat: '' });
+      e.simple = true;
+      var row = document.createElement('div');
+      row.className = 'ex-row';
+      row.innerHTML = '<label class="ck ex-tog"><input type="checkbox"' + (e.on ? ' checked' : '') + '><span class="box" aria-hidden="true"></span>' +
+        '<span class="ex-nom">' + esc(critereExistant(code, ctx)) + '</span></label>';
+      conteneur.appendChild(row);
+      var cb = $('input', row);
+      cb.addEventListener('change', function () {
+        e.on = cb.checked;
+        e.date = cb.checked ? R.isoAujourdhui() : '';                      // pour que la liste le compte comme encore valable
+        e.resultat = cb.checked && (code === 'amiante' || code === 'plomb') ? 'absence' : '';
+        surChange();
+      });
+    });
+  }
+
   /* ---------- liste des diagnostics à prévoir ---------- */
   var BADGES = { oblig: ['b-oblig', 'Obligatoire'], confirm: ['b-confirm', 'À confirmer'], cond: ['b-cond', 'Selon le cas'], valide: ['b-valide', 'Encore valable'] };
   function estCoche(it) { return Object.prototype.hasOwnProperty.call(S.coches, it.code) ? S.coches[it.code] : (it.statut === 'oblig' || it.statut === 'confirm'); }
@@ -276,6 +310,10 @@
       }
     }
     S.liste = R.fusion(res.liste, S.existants, r.projet, R.aujourdhui());
+    S.liste.forEach(function (it) {
+      var e = S.existants[it.code];
+      if (e && e.simple && e.on && it.statut === 'valide') it.validite = { etat: 'valable', texte: 'Déjà fait : ' + critereExistant(it.code, r.projet) };
+    });
     S.infos = res.infos;
     var c = $('#aprevoir');
     c.innerHTML = '';
@@ -335,7 +373,7 @@
     var p = ctxExistants(val('projet'));
     if (S.ctxEx === p) return;
     S.ctxEx = p;
-    if (p === 'vente' || p === 'location') construireExistants($('#ex-liste'), p, S.existants, R.aujourdhui, sauver);
+    if (p === 'vente' || p === 'location') construireExistantsSimples($('#ex-liste'), p, S.existants, sauver);
     else $('#ex-liste').innerHTML = '';
   }
 
@@ -428,6 +466,7 @@
       (R.CODES_VALIDITE[cx] || []).forEach(function (code) {
         var e = S.existants[code];
         if (!e || !e.on || !e.date) return;
+        if (e.simple) { existants.push({ nom: critereExistant(code, cx), date: '', resultat: '', validite: 'Déjà fait, encore valable' }); return; }
         var v = R.validite(code, cx, e, R.aujourdhui());
         existants.push({
           nom: R.nom(code, cx, r.copro), date: R.fmtIso(e.date),
