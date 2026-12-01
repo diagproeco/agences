@@ -7,7 +7,7 @@
  * - bulle.js : la bulle
  * IA branchée le 30/11/2026 : les questions vont au « Relais IA bulle Diagproeco » (clé API rangée dans ses propriétés),
  * les demandes de devis et de rappel au relais de l'appli agences. Pour couper l'IA : ia: false.
- * 01/12/2026 : deux correctifs du site posés ici, car ce chargeur est sur toutes les pages (voir en bas).
+ * 01/12/2026 : correctifs du site posés ici, car ce chargeur est sur toutes les pages (voir en bas).
  */
 (function () {
   'use strict';
@@ -62,4 +62,81 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancerCorrectifs);
   else lancerCorrectifs();
   window.addEventListener('load', lancerCorrectifs);
+
+  /* 3. Formulaire de devis du site (NEX-Forms) : plus besoin de toucher « Etape suivante ».
+   *    Quand toutes les questions de l'écran ont une réponse, on passe tout seul à l'écran suivant ;
+   *    sinon, après un choix, on descend à la question suivante. « Etape précédente » reste pour revenir.
+   *    Jamais d'envoi automatique : « Recevoir votre devis » reste à toucher.
+   */
+  function visible(el) {
+    if (!el) return false;
+    var r = el.getBoundingClientRect(), cs = window.getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+  }
+  function formulaireDevis() { return document.querySelector('form.submit-nex-form'); }
+  function etapeCourante(f) {
+    var e = f.querySelectorAll('.step');
+    for (var i = 0; i < e.length; i++) if (visible(e[i])) return e[i];
+    return null;
+  }
+  function boutonSuivant(etape) {
+    var b = etape.querySelectorAll('button, a, input[type=button]');
+    for (var i = 0; i < b.length; i++) if (visible(b[i]) && /suivante/i.test(b[i].textContent || b[i].value || '')) return b[i];
+    return null;
+  }
+  function questions(etape) {
+    var g = etape.querySelectorAll('.form_field'), out = [];
+    for (var i = 0; i < g.length; i++) {
+      if (!visible(g[i]) || g[i].querySelector('.form_field')) continue;     // conteneur de colonnes : on prend les champs dedans
+      if (/next-button|prev-button|submit-button/.test(g[i].className)) continue;
+      out.push(g[i]);
+    }
+    return out;
+  }
+  function repondue(g) {
+    var c = g.querySelectorAll('input[type=radio], input[type=checkbox]'), i;
+    if (c.length) { for (i = 0; i < c.length; i++) if (c[i].checked) return true; return false; }
+    var t = g.querySelectorAll('input[type=text], input[type=email], input[type=tel], input[type=number], textarea, select');
+    if (!t.length) return true;                                            // titre, texte, image
+    var tranches = g.querySelectorAll('button:not(.nex-step)').length > 0;  // boutons par tranches : champ caché rempli au clic
+    if (!tranches && !/\brequired\b/.test(g.className)) return true;        // champ facultatif
+    for (i = 0; i < t.length; i++) if (String(t[i].value || '').trim() === '' && (tranches || visible(t[i]))) return false;
+    return true;
+  }
+  var minuteurAuto = null, dernierChamp = null, faireDefiler = false;
+  function verifierEtape() {
+    minuteurAuto = null;
+    var f = formulaireDevis(); if (!f) return;
+    var etape = etapeCourante(f); if (!etape) return;
+    var suivant = boutonSuivant(etape); if (!suivant) return;               // dernier écran : l'envoi reste à toucher
+    var qs = questions(etape), ici = qs.indexOf(dernierChamp), manque = false, prochaine = null;
+    for (var i = 0; i < qs.length; i++) {
+      if (repondue(qs[i])) continue;
+      manque = true;
+      if (!prochaine && i > ici) prochaine = qs[i];
+    }
+    if (manque) {
+      if (faireDefiler && prochaine && prochaine.scrollIntoView) prochaine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (etape.getAttribute('data-dpe-auto')) return;
+    etape.setAttribute('data-dpe-auto', '1');
+    setTimeout(function () { etape.removeAttribute('data-dpe-auto'); }, 1500);
+    suivant.click();
+  }
+  function surAction(e) {
+    var f = formulaireDevis(), t = e.target;
+    if (!f || !t || !t.closest || !f.contains(t) || t.closest('.nex-step')) return;
+    if (e.type === 'click') {
+      if (!t.closest('.image-choices-choice, label, input[type=radio], input[type=checkbox], .form_field button')) return;
+      faireDefiler = true;
+    } else if (!/radio|checkbox/.test(t.type || '')) {
+      faireDefiler = false;                                                 // champ texte : on ne bouge pas la page
+    }
+    dernierChamp = t.closest('.form_field');
+    if (minuteurAuto) clearTimeout(minuteurAuto);
+    minuteurAuto = setTimeout(verifierEtape, 350);
+  }
+  document.addEventListener('click', surAction, true);
+  document.addEventListener('change', surAction, true);
 })();
