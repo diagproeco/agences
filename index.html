@@ -268,7 +268,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
       <!-- Étape 2 -->
       <div class="step" data-step="2" hidden>
         <h2 class="h1" tabindex="-1">Le bien</h2>
-        <p class="lead">Type de bien et adresse.</p>
+        <p class="lead">Le type de bien. L'adresse se met à la fin.</p>
         <fieldset class="q">
           <legend>Type de bien</legend>
           <p class="hint" data-si="audit-bien" hidden>Hors copropriété : un seul propriétaire pour tout le bâtiment.</p>
@@ -283,25 +283,6 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
           </div>
           <p class="err" data-err="type" hidden>Choisissez le type de bien.</p>
         </fieldset>
-
-        <div class="q">
-          <label class="lbl" for="adresse">Adresse du bien</label>
-          <div class="ac">
-            <input type="text" id="adresse" name="adresse" autocomplete="off" placeholder="Ex. : 12 rue de la Gare, Bourg" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ac-liste" aria-describedby="ac-etat">
-            <ul id="ac-liste" role="listbox" aria-label="Adresses proposées" hidden></ul>
-          </div>
-          <p class="hint" id="ac-etat" aria-live="polite">Commencez à taper : les adresses s'affichent.</p>
-          <div class="row2">
-            <div><label class="lbl" for="cp">Code postal</label><input type="text" id="cp" name="cp" inputmode="numeric" maxlength="5" autocomplete="off"></div>
-            <div><label class="lbl" for="ville">Ville</label><input type="text" id="ville" name="ville" autocomplete="off"></div>
-          </div>
-          <div class="field" data-si="complement" hidden style="margin-top:10px">
-            <label class="lbl" for="complement">Complément <span class="opt">(bâtiment, étage, n° de lot)</span></label>
-            <input type="text" id="complement" name="complement" autocomplete="off">
-          </div>
-          <p class="err" data-err="adresse" hidden>Indiquez l'adresse, le code postal et la ville.</p>
-          <div class="note" id="zone-note" hidden></div>
-        </div>
 
         <fieldset class="q" data-si="copro">
           <legend>Copropriété</legend>
@@ -482,16 +463,40 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
 
       <!-- Étape 5 : les coordonnées, sur un écran à part, tout à la fin -->
       <div class="step" data-step="5" hidden>
-        <h2 class="h1" tabindex="-1">Vos coordonnées</h2>
-        <p class="lead">Dernière étape : où vous envoyer le devis ?</p>
+        <h2 class="h1" tabindex="-1">Adresse et coordonnées</h2>
+        <p class="lead">Dernière étape : l'adresse du bien, puis où vous envoyer le devis.</p>
+
+        <!-- L'adresse du bien est demandée à la fin, comme dans la bulle du site (demandé par Geoffrey le 01/12/2026) -->
+        <section class="card">
+          <h3 class="h2">Adresse du bien</h3>
+          <div class="q" style="margin:12px 0 0">
+            <label class="lbl" for="adresse">Adresse</label>
+            <div class="ac">
+              <input type="text" id="adresse" name="adresse" autocomplete="off" placeholder="Ex. : 12 rue de la Gare, Bourg" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ac-liste" aria-describedby="ac-etat">
+              <ul id="ac-liste" role="listbox" aria-label="Adresses proposées" hidden></ul>
+            </div>
+            <p class="hint" id="ac-etat" aria-live="polite">Commencez à taper : les adresses s'affichent.</p>
+            <div class="row2">
+              <div><label class="lbl" for="cp">Code postal</label><input type="text" id="cp" name="cp" inputmode="numeric" maxlength="5" autocomplete="off"></div>
+              <div><label class="lbl" for="ville">Ville</label><input type="text" id="ville" name="ville" autocomplete="off"></div>
+            </div>
+            <div class="field" data-si="complement" hidden style="margin-top:10px">
+              <label class="lbl" for="complement">Complément <span class="opt">(bâtiment, étage, n° de lot)</span></label>
+              <input type="text" id="complement" name="complement" autocomplete="off">
+            </div>
+            <p class="err" data-err="adresse" hidden>Indiquez l'adresse, le code postal et la ville.</p>
+            <div class="note" id="zone-note" hidden></div>
+          </div>
+        </section>
 
         <section class="card">
+          <h3 class="h2">Vos coordonnées</h3>
           <div class="moi" id="moi" hidden>
             <p id="moi-texte"></p>
             <button type="button" class="linkbtn" id="moi-modifier">Modifier</button>
           </div>
           <div id="moi-champs">
-            <fieldset class="q" style="margin:0 0 16px">
+            <fieldset class="q" style="margin:12px 0 16px">
               <legend>Vous êtes</legend>
               <div class="tiles cols2">
                 <label class="tile sm"><input type="radio" name="qui" value="entreprise"><span>Une entreprise</span></label>
@@ -564,7 +569,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
     <button type="button" class="btn js-partager js-equipe" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>Partager l'appli</button>
     <input type="text" id="partage-lien" readonly value="https://diagproeco.github.io/agences/installer" aria-label="Lien pour installer l'appli, à copier" hidden>
   </div>
-  <p class="foot">Diagproeco · 423 Grande Rue, 01340 Attignat · <a href="https://diagproeco.fr">diagproeco.fr</a><br><span id="version">Version 1.22</span></p>
+  <p class="foot">Diagproeco · 423 Grande Rue, 01340 Attignat · <a href="https://diagproeco.fr">diagproeco.fr</a><br><span id="version">Version 1.23</span></p>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -575,7 +580,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
   </div>
 </div>
 
-<script src="regles.js?v=1.8"></script>
-<script src="app.js?v=1.8"></script>
+<script src="regles.js?v=1.9"></script>
+<script src="app.js?v=1.9"></script>
 </body>
 </html>

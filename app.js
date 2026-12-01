@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.22';
+  var VERSION = '1.23';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -310,8 +310,8 @@
   function diagnosticsCoches() { return S.liste.concat(S.autres).filter(estCoche); }
 
   /* ---------- étapes ---------- */
-  // 5 écrans : les coordonnées ont le leur, tout à la fin, après le récapitulatif (demandé par Geoffrey le 01/12/2026)
-  var TITRES = ['', 'Votre besoin', 'Le bien', 'Descriptif', 'Récapitulatif', 'Vos coordonnées'];
+  // 5 écrans : l'adresse du bien et les coordonnées sont demandées à la fin, après le récapitulatif (demandé par Geoffrey le 01/12/2026)
+  var TITRES = ['', 'Votre besoin', 'Le bien', 'Descriptif', 'Récapitulatif', 'Adresse et coordonnées'];
   var DERNIERE = TITRES.length - 1;
   function allerA(n, sansDefiler) {
     S.step = n;
@@ -349,7 +349,6 @@
     if (n === 1 && val('projet') === 'autre' && !val('autreDemande')) err.push('autreDemande');
     if (n === 2) {
       if (!val('type')) err.push('type');
-      if (!val('adresse') || !/^\d{5}$/.test(val('cp')) || !val('ville')) err.push('adresse');
       if (!val('copro') && val('projet') !== 'audit') err.push('copro');   // audit : hors copropriété d'office
     }
     if (n === 3) {
@@ -366,14 +365,15 @@
       if (val('devis') === 'proprio' && val('emailProprio') && !EMAIL_RE.test(val('emailProprio'))) err.push('emailProprio');
     }
     if (n === 5) {
-      // dernier écran : les coordonnées, juste avant Envoyer
+      // dernier écran : l'adresse du bien, puis les coordonnées, juste avant Envoyer
+      if (!val('adresse') || !/^\d{5}$/.test(val('cp')) || !val('ville')) err.push('adresse');
       if (!val('agence')) err.push('agence');
       if (!EMAIL_RE.test(val('email'))) err.push('email');
       if (val('tel').replace(/\D/g, '').length < 10) err.push('tel');
     }
     err.forEach(function (k) { var p = $('[data-err="' + k + '"]'); if (p) p.hidden = false; });
     if (['agence', 'email', 'tel'].some(function (k) { return err.indexOf(k) !== -1; })) ouvrirMoi();
-    var bloque = n === 2 && !zone().ok;
+    var bloque = n === 5 && !zone().ok;   // Lyon, Villeurbanne, Vaulx-en-Velin : pas d'envoi
     if (err.length || bloque) {
       var cible = err.length ? $('[data-err="' + err[0] + '"]') : $('#zone-note');
       var bloc = cible && (cible.closest('fieldset') || cible.closest('.field') || cible.closest('.q') || cible.closest('.card') || cible);
