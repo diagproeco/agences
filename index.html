@@ -354,6 +354,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
             <label class="tile"><input type="radio" name="elec" value="aucune"><span>Pas d'installation</span></label>
             <label class="tile"><input type="radio" name="elec" value="nsp"><span>Je ne sais pas</span></label>
           </div>
+          <p class="err" data-err="elec" hidden>Choisissez une réponse (ou « Je ne sais pas »).</p>
         </fieldset>
 
         <fieldset class="q" data-si="consuel" hidden>
@@ -375,6 +376,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
             <label class="tile"><input type="radio" name="gaz" value="aucun"><span>Pas de gaz</span></label>
             <label class="tile"><input type="radio" name="gaz" value="nsp"><span>Je ne sais pas</span></label>
           </div>
+          <p class="err" data-err="gaz" hidden>Choisissez une réponse (ou « Je ne sais pas »).</p>
         </fieldset>
 
         <fieldset class="q" data-si="dpe-audit" hidden>
@@ -395,6 +397,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
             <label class="tile sm"><input type="radio" name="recents" value="non"><span>Non</span></label>
             <label class="tile sm"><input type="radio" name="recents" value="nsp"><span>Je ne sais pas</span></label>
           </div>
+          <p class="err" data-err="recents" hidden>Choisissez Oui, Non ou Je ne sais pas.</p>
         </fieldset>
         <div id="existants" hidden>
           <p class="hint" style="margin:0 0 12px">Cochez ceux que vous avez déjà : le devis en tiendra compte.</p>

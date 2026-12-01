@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.30';
+  var VERSION = '1.31';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -394,6 +394,11 @@
       if (blocPieces && !blocPieces.hidden && !val('pieces')) err.push('pieces');
       if (!val('dependances')) err.push('dependances');
       if (consuelVisible() && !val('consuel')) err.push('consuel');
+      // installations et diagnostics récents : obligatoires quand la question est à l'écran (demandé le 01/12/2026)
+      ['elec', 'gaz', 'recents'].forEach(function (k) {
+        var el = form.elements[k], r0 = el && (el[0] || el);
+        if (r0 && r0.closest && !r0.closest('[hidden]') && !val(k)) err.push(k);
+      });
     }
     if (n === 4) {
       // récapitulatif : la liste, puis la visite
