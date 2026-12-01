@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.28';
+  var VERSION = '1.29';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -88,7 +88,7 @@
     montrer('[data-si=pas-audit]', !audit);
     montrer('[data-si=audit-bien]', audit);
     montrer('[data-si=copro]', false);   // copropriété : plus demandée, le Carrez est proposé dans la liste (01/12/2026)
-    if (val('copro')) setVal('copro', '');
+    setVal('copro', val('type') === 'appartement' ? 'oui' : '');   // appartement : Carrez coché d'office ; autre bien : Carrez proposé selon le cas
     var r = reponses();
     var hab = !r.type || ['maison', 'appartement', 'immeuble', 'autre'].indexOf(r.type) !== -1;
     var autre = r.projet === 'autre';   // « Autre » : la personne écrit sa demande
