@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.31';
+  var VERSION = '1.32';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
