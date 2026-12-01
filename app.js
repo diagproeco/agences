@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.24';
+  var VERSION = '1.25';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -383,6 +383,37 @@
   function suivant() {
     if (S.step < DERNIERE) { if (valider(S.step)) allerA(S.step + 1); }
     else envoyer();
+  }
+
+  /* ---------- l'appli continue toute seule (demandé par Geoffrey le 01/12/2026) ---------- */
+  // Comme au 1er écran : dès que toutes les questions à cocher de l'écran ont une réponse, on passe au suivant,
+  // sans toucher « Continuer ». Pas au dernier écran (on écrit l'adresse et les coordonnées, puis « Envoyer »),
+  // ni quand on a répondu « Oui » aux diagnostics récents (on laisse cocher la liste et mettre les dates).
+  function questionsVisibles(n) {
+    var etape = $('.step[data-step="' + n + '"]'), noms = [];
+    if (!etape) return noms;
+    $$('input[type=radio]', etape).forEach(function (r) {
+      if (!r.name || r.closest('[hidden]') || noms.indexOf(r.name) !== -1) return;   // question masquée : on n'attend pas sa réponse
+      noms.push(r.name);
+    });
+    return noms;
+  }
+  function etapeRepondue(n) {
+    var noms = questionsVisibles(n);
+    return noms.length > 0 && noms.every(function (k) { return !!val(k); });
+  }
+  var tAuto = null;
+  function continuerTout(e) {
+    if (!e || !e.isTrusted || !e.target || e.target.type !== 'radio') return;   // seulement quand la personne touche une réponse
+    var n = S.step;
+    if (n < 2 || n >= DERNIERE) return;                 // 1er écran : déjà géré plus haut ; dernier écran : « Envoyer »
+    if (n === 3 && val('recents') === 'oui') return;
+    if (!etapeRepondue(n)) return;
+    clearTimeout(tAuto);
+    tAuto = setTimeout(function () {                    // le temps de voir sa réponse cochée
+      if (S.step !== n || !etapeRepondue(n) || (n === 3 && val('recents') === 'oui')) return;
+      suivant();
+    }, 350);
   }
 
   /* ---------- envoi ---------- */
@@ -836,6 +867,7 @@
       conditions(); sauver();
       if (n === 'projet' && S.step === 1 && e.isTrusted && e.target.value !== 'autre') setTimeout(function () { if (S.step === 1 && val('projet') && val('projet') !== 'autre') allerA(2); }, 260);
       if (n === 'projet' && e.target.value === 'autre' && e.isTrusted) setTimeout(function () { try { $('#autreDemande').focus(); } catch (x) { /* rien */ } }, 60);
+      continuerTout(e);
     });
     form.addEventListener('input', sauver);
     $('#btn-suivant').addEventListener('click', suivant);
