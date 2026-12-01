@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Demande de devis – Diag Pro Eco</title>
-<meta name="description" content="Demandez un devis de diagnostics immobiliers à Diag Pro Eco en une minute, et vérifiez si vos diagnostics sont encore valables.">
+<title>Demande de devis – Diagproeco</title>
+<meta name="description" content="Demandez un devis de diagnostics immobiliers à Diagproeco en une minute, et vérifiez si vos diagnostics sont encore valables.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2b2b2b">
 <link rel="manifest" href="manifest.webmanifest">
@@ -178,7 +178,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
 <header class="top">
   <img src="logo-96.png" alt="" width="44" height="44">
   <div>
-    <p class="t1">Diag Pro Eco</p>
+    <p class="t1">Diagproeco</p>
     <p class="t2">Diagnostics immobiliers · Attignat</p>
   </div>
   <a class="call" href="tel:+33651138782" aria-label="Appeler Geoffrey au 06 51 13 87 82">
@@ -207,6 +207,12 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
     <button type="button" role="tab" id="tab-validite" aria-controls="vue-validite" aria-selected="false">Diagnostics valables ?</button>
   </div>
 
+  <div class="banner" id="bandeau-maj" role="status" hidden>
+    <span>Une nouvelle version de l'appli est prête. Votre demande en cours est gardée.</span>
+    <div class="acts">
+      <button type="button" class="btn dark" id="maj-oui">Mettre à jour</button>
+    </div>
+  </div>
   <div class="banner" id="bandeau-attente" hidden></div>
   <div class="banner" id="bandeau-brouillon" hidden>
     <span id="brouillon-texte">Une demande était en cours.</span>
@@ -495,7 +501,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
         </section>
 
         <div class="hp" aria-hidden="true"><label for="site">Ne pas remplir</label><input type="text" id="site" name="site" tabindex="-1" autocomplete="off"></div>
-        <p class="legal">Vos informations servent uniquement à établir le devis et à organiser la visite. Elles sont envoyées à Diag Pro Eco et ne sont ni revendues ni utilisées pour de la publicité.</p>
+        <p class="legal">Vos informations servent uniquement à établir le devis et à organiser la visite. Elles sont envoyées à Diagproeco et ne sont ni revendues ni utilisées pour de la publicité.</p>
         <div class="note bad" id="envoi-erreur" role="alert" hidden></div>
       </div>
     </form>
@@ -552,7 +558,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
     <button type="button" class="btn js-partager js-equipe" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>Partager l'appli</button>
     <input type="text" id="partage-lien" readonly value="https://diagproeco.github.io/agences/installer" aria-label="Lien pour installer l'appli, à copier" hidden>
   </div>
-  <p class="foot">Diag Pro Eco · 423 Grande Rue, 01340 Attignat · <a href="https://diagproeco.fr">diagproeco.fr</a></p>
+  <p class="foot">Diagproeco · 423 Grande Rue, 01340 Attignat · <a href="https://diagproeco.fr">diagproeco.fr</a><br><span id="version">Version 1.21</span></p>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -563,7 +569,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
   </div>
 </div>
 
-<script src="regles.js?v=1.6"></script>
-<script src="app.js?v=1.6"></script>
+<script src="regles.js?v=1.7"></script>
+<script src="app.js?v=1.7"></script>
 </body>
 </html>

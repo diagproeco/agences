@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.20';
+  var VERSION = '1.21';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -575,13 +575,15 @@
     });
     return o;
   }
+  function sauverMaintenant() {
+    clearTimeout(tSauve);
+    var c = champsBrouillon();
+    if (!c.projet && !c.adresse) return;
+    LS.set('dpe_brouillon', { t: Date.now(), champs: c, existants: S.existants, coches: S.coches, adresse: S.adresse, step: S.step });
+  }
   function sauver() {
     clearTimeout(tSauve);
-    tSauve = setTimeout(function () {
-      var c = champsBrouillon();
-      if (!c.projet && !c.adresse) return;
-      LS.set('dpe_brouillon', { t: Date.now(), champs: c, existants: S.existants, coches: S.coches, adresse: S.adresse, step: S.step });
-    }, 300);
+    tSauve = setTimeout(sauverMaintenant, 300);
   }
   function effacerBrouillon() { clearTimeout(tSauve); LS.del('dpe_brouillon'); }
   function proposerBrouillon() {
@@ -770,6 +772,48 @@
     });
   }
 
+  /* ---------- nouvelle version de l'appli : prise dès l'ouverture ---------- */
+  // À chaque ouverture, et chaque fois que l'appli revient à l'écran, le téléphone regarde s'il y a une nouvelle version.
+  // S'il y en a une : rechargement tout seul quand rien n'est commencé ; sinon bandeau « Mettre à jour »
+  // (la demande en cours est gardée et se reprend juste après, avec « Reprendre »).
+  function rienCommence() {
+    if (!$('#succes').hidden) return true;                    // demande déjà envoyée : rien à perdre
+    if (S.step > 1 || val('projet') || val('autreDemande')) return false;
+    var ex = S.vexistants || {};
+    return !['vente', 'location'].some(function (c) {        // onglet « Diagnostics valables ? » en cours de remplissage
+      var store = ex[c] || {};
+      return Object.keys(store).some(function (k) { return store[k] && store[k].on; });
+    });
+  }
+  var majFaite = false;
+  function recharger() {
+    if (majFaite) return;
+    majFaite = true;
+    if ($('#succes').hidden) sauverMaintenant();               // pas après un envoi : la demande partie ne doit pas revenir en brouillon
+    location.reload();
+  }
+  function proposerMaj() {
+    if (rienCommence()) { recharger(); return; }
+    var b = $('#bandeau-maj');
+    if (b) b.hidden = false;                                   // ancienne page encore en cache : la nouvelle version viendra à la prochaine ouverture
+  }
+  function surveillerMaj() {
+    if (!('serviceWorker' in navigator)) return;
+    var dejaUneVersion = !!navigator.serviceWorker.controller; // une version de l'appli était déjà sur l'appareil
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!dejaUneVersion) { dejaUneVersion = true; return; }  // toute première installation : rien à recharger
+      proposerMaj();
+    });
+    if ($('#maj-oui')) $('#maj-oui').addEventListener('click', recharger);
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') reg.update().catch(function () { /* pas de réseau : on regardera la prochaine fois */ });
+        });
+      }).catch(function () { /* rien */ });
+    });
+  }
+
   /* ---------- démarrage ---------- */
   function init() {
     initAdresse();
@@ -813,9 +857,8 @@
     if (location.hash === '#validite') onglet('validite');
     viderAttente();
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* rien */ }); });
-    }
+    if ($('#version')) $('#version').textContent = 'Version ' + VERSION;
+    surveillerMaj();
   }
   init();
 })();
