@@ -166,13 +166,18 @@
    *    (avec l'accord cookies du visiteur). La bulle se cache tant que l'appli est à l'écran.
    */
   var APPLI = 'https://diagproeco.github.io/agences/';
+  /* 05/12/2026 : l'adresse de la page dit si la personne arrive d'une annonce Google (gclid, gbraid, wbraid).
+   * Rien n'est stocké ni envoyé à Google : l'appli passe juste « site » ou « site-annonce-google » au relais,
+   * qui écrit « Venu par une annonce Google : oui / non » dans le mail de la demande (relais v4).
+   * Les demandes de la bulle : le relais le lit dans l'adresse de la page qu'elle envoie déjà. */
+  function venuParAnnonce() { return /[?&](gclid|gbraid|wbraid)=/.test(location.search); }
   function mettreAppli() {
     var f = formulaireDevis(); if (!f) return;
     var bloc = (f.closest && f.closest('.ui-nex-forms-container')) || f;
     if (!bloc.parentNode || bloc.getAttribute('data-dpe-appli')) return;
     bloc.setAttribute('data-dpe-appli', '1');
     var cadre = document.createElement('iframe');
-    cadre.src = APPLI + '?depuis=site';
+    cadre.src = APPLI + '?depuis=site&src=' + (venuParAnnonce() ? 'site-annonce-google' : 'site');
     cadre.title = 'Votre demande de devis Diagproeco';
     cadre.style.cssText = 'display:block;width:100%;max-width:640px;margin:0 auto 24px;border:0;border-radius:14px;' +
       'background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18);height:calc(100vh - 24px);height:calc(100svh - 24px);max-height:880px;min-height:520px';
