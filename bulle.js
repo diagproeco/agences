@@ -1,5 +1,5 @@
 /* Diagproeco - bulle « Un devis ou une question ? » pour diagproeco.fr
- * v1.3 du 30/11/2026
+ * v1.3 du 30/11/2026 ; v1.5 du 05/12/2026 : la demande de devis de la bulle est comptée dans Google Ads, comme l'appli.
  * - Devis guidé en boutons (sans IA), diagnostics à prévoir calculés avec regles.js (appli agences).
  * - Adresse en un seul champ qui se complète toute seule (service d'adresses IGN, comme l'appli agences).
  * - Questions libres : réponse par l'IA (Claude Opus 5.5), 10 questions au plus par visiteur.
@@ -1054,6 +1054,13 @@
       .then(function (r) { clearTimeout(t); return r.json(); })
       .catch(function () { clearTimeout(t); return { ok: false, erreur: 'reseau' }; });
   }
+  /* 05/12/2026 : une demande de devis partie de la bulle est comptée dans Google Ads, par le même chemin que
+   * l'appli de devis et l'ancien formulaire : le site s'en charge (balise Google Ads, avec l'accord cookies du visiteur).
+   * Seulement sur les pages qui ont la balise (celles du formulaire de devis) ; jamais en démo ni en essai. */
+  function compterDevisGoogle(p) {
+    if (DEMO || ESSAI || APERCU || (p && p.essai)) return;
+    try { if (window.jQuery) window.jQuery(document).trigger('NEXForms_entry_submission'); } catch (e) { /* rien */ }
+  }
   function envoyer(type) {
     var p = contenu(type);
     var bulle = attente();
@@ -1064,6 +1071,7 @@
       bulle.retirer();
       if (rep && rep.ok) {
         S.phase = 'fini'; save();
+        if (type === 'devis') compterDevisGoogle(p);
         if (type === 'devis') say('bot', "C'est envoyé, merci ! Diagproeco vous répond sous 2 h en semaine, par mail à " + S.rep.email + '.');
         else say('bot', "C'est noté, merci ! Diagproeco vous rappelle au " + S.rappel.tel + '.');
         if (APERCU) mailBox(rep.sujet, rep.corps);

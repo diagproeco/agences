@@ -14,7 +14,7 @@
   if (window.__bulleChargeur) return;
   window.__bulleChargeur = true;
   var BASE = 'https://diagproeco.github.io/agences/';
-  var VERSION = '1.4';
+  var VERSION = '1.5';   // 05/12/2026 : bulle.js compte ses demandes de devis dans Google Ads
   window.BULLE_CONFIG = Object.assign({
     mode: 'site',
     ia: true,
