@@ -14,7 +14,7 @@
   if (window.__bulleChargeur) return;
   window.__bulleChargeur = true;
   var BASE = 'https://diagproeco.github.io/agences/';
-  var VERSION = '1.5';   // 05/12/2026 : bulle.js compte ses demandes de devis dans Google Ads
+  var VERSION = '1.6';   // 07/12/2026 : lien du SMS d'appel manqué (…/nous-contacter/?sms#rappel) qui ouvre la bulle sur « Être rappelé »
   window.BULLE_CONFIG = Object.assign({
     mode: 'site',
     ia: true,

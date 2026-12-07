@@ -1,5 +1,6 @@
 /* Diagproeco - bulle « Un devis ou une question ? » pour diagproeco.fr
  * v1.3 du 30/11/2026 ; v1.5 du 05/12/2026 : la demande de devis de la bulle est comptée dans Google Ads, comme l'appli.
+ * v1.6 du 07/12/2026 : l'adresse …/nous-contacter/?sms#rappel (lien du SMS d'appel manqué) ouvre la bulle sur « Être rappelé ».
  * - Devis guidé en boutons (sans IA), diagnostics à prévoir calculés avec regles.js (appli agences).
  * - Adresse en un seul champ qui se complète toute seule (service d'adresses IGN, comme l'appli agences).
  * - Questions libres : réponse par l'IA (Claude Opus 5.5), 10 questions au plus par visiteur.
@@ -987,12 +988,22 @@
   }
 
 
+  /* 07/12/2026 : la personne arrive par le lien du SMS envoyé après un appel manqué (adresse avec ?sms) :
+   * le mail « À rappeler » le dit, en tête de « Sa question ». */
+  function rappelAEnvoyer() {
+    var r = S.rappel;
+    if (!r || !S.sms) return r;
+    var c = Object.assign({}, r);
+    c.question = 'Venu par le SMS envoyé après un appel manqué.' + (r.question ? '\n' + r.question : '');
+    return c;
+  }
+
   /* ---------- envoi ---------- */
   function contenu(type) {
     return {
       cle: CFG.cle, action: type, essai: ESSAI || /[?&]bulle-essai\b/.test(location.search), id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       session: S.id, page: String(location.href).slice(0, 300),
-      rep: type === 'devis' ? S.rep : {}, rappel: type === 'rappel' ? S.rappel : null,
+      rep: type === 'devis' ? S.rep : {}, rappel: type === 'rappel' ? rappelAEnvoyer() : null,
       diagnostics: type === 'devis' ? diagnostics(S.rep) : null,
       anciens: type === 'devis' && R && S.rep.anciens === 'oui' ? bilanAnciens(S.rep) : [],
       questions: S.questions.slice(-CFG.maxQuestions)
@@ -1148,6 +1159,25 @@
     (document.head || document.documentElement).appendChild(styleCrisp);
     try { if (window.$crisp && typeof window.$crisp.push === 'function') window.$crisp.push(['do', 'chat:hide']); } catch (e) { /* rien */ }
   }
+
+  /* 07/12/2026 - Lien du SMS envoyé après un appel manqué : https://diagproeco.fr/nous-contacter/?sms#rappel
+   * La bulle s'ouvre tout de suite sur « Être rappelé » (plein écran sur téléphone).
+   * Le mail « À rappeler » dit que la personne vient du SMS. Sans #rappel dans l'adresse, rien ne change. */
+  function ouvrirSurRappel() {
+    if (DEMO || !/^#rappel$/i.test(location.hash || '')) return;
+    if (S.lienRappel && (S.phase === 'rappel' || S.phase === 'fini')) { ouvrir(); return; }   // déjà commencé ou envoyé : on reprend
+    S = fresh(); S.teaserVu = true; S.lienRappel = true; S.sms = /[?&]sms\b/i.test(location.search); save();
+    E.msgs.innerHTML = '';
+    E.panel.hidden = false;
+    E.launcher.setAttribute('aria-expanded', 'true');
+    E.launcher.classList.add('is-open');
+    E.teaser.hidden = true;
+    say('bot', "Bonjour, vous avez appelé Diagproeco et nous n'avons pas pu vous répondre.");
+    demarrerRappel();
+    scroll();
+  }
+  ouvrirSurRappel();
+  window.addEventListener('hashchange', ouvrirSurRappel);
 
   window.BulleDiagproeco = { ouvrir: ouvrir, fermer: fermer, version: '1.3' };
 })();
