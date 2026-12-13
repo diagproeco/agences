@@ -2,8 +2,9 @@
 
 Demande de devis de diagnostics immobiliers pour les agences, et vérification de la validité des diagnostics existants.
 
-- Adresse : https://diagproeco.github.io/agences/
-- Lien direct pour installer l'appli (à envoyer) : https://diagproeco.github.io/agences/installer (page `installer.html` : installation en un geste quand le navigateur le permet, sinon les gestes pour le téléphone utilisé ; bouton pour quitter Messenger, Facebook… d'abord).
+- Adresse, et lien à envoyer : https://diagproeco.github.io/agences/ (s'ouvre en ligne, rien à installer).
+- Depuis le 12/12/2026 (version 1.35), l'appli ne propose plus de s'installer et le bouton Partager envoie ce lien. Ceux qui l'avaient installée gardent leur icône.
+- L'ancien lien d'installation https://diagproeco.github.io/agences/installer (`installer.html` : cartes, QR code, NFC, SMS déjà envoyés) ouvre directement l'appli en ligne depuis le 13/12/2026 : plus de page « Installez l'appli ».
 - Les adresses se complètent grâce au service gratuit de géocodage de l'IGN (Géoplateforme).
 - Les demandes partent par mail à diagproeco@gmail.com via un petit relais Google Apps Script.
 - Règles des diagnostics : `regles.js` (vérifiées le 22/11/2026, sources en bas du fichier).

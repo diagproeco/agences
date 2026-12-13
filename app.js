@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.34';
+  var VERSION = '1.35';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -733,51 +733,17 @@
     construireValidite();
   }
 
-  /* ---------- garder l'appli sur le téléphone ou l'ordinateur ---------- */
-  // Sur téléphone, le bouton « Installer l'appli » est là tout de suite : installation en un geste quand le
-  // navigateur le permet, sinon il ouvre la page « installer », qui montre les gestes pour ce téléphone-là
-  // (Chrome, Samsung Internet, Safari, ou bouton pour quitter Messenger, Facebook… d'abord).
-  var PAGE_INSTALLER = 'installer';
-  var invite = null;
-  var INSTALLEE = window.navigator.standalone === true ||
-    !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  /* ---------- rien à installer : l'appli s'utilise en ligne (demandé le 12/12/2026) ---------- */
+  // Plus de bandeau ni de bouton « Installer » : on ouvre le lien et on fait sa demande.
+  // La proposition d'installation que Chrome affiche tout seul sur Android est bloquée aussi.
+  // Ceux qui avaient déjà installé l'appli gardent leur icône : elle marche toujours.
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); });
   var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var ANDROID = /android/i.test(navigator.userAgent);
-  var TELEPHONE = IOS || ANDROID;
-  function bandeauInstall(texte) {
-    if (!$('#bandeau-installer')) return;   // ancienne page encore en cache : pas de bandeau
-    var non = +LS.get('dpe_install_non', 0);
-    if (INSTALLEE || (non && Date.now() - non < 30 * 86400000)) return;   // « Plus tard » : on ne redemande pas avant 30 jours
-    $('#inst-texte').textContent = texte;
-    $('#inst-oui').hidden = false;
-    $('#bandeau-installer').hidden = false;
-  }
-  function montrerBoutonsInstall() {
-    if (!INSTALLEE) $$('.js-installer').forEach(function (b) { b.hidden = false; });
-  }
-  function cacherInstall() {
-    invite = null;
-    if ($('#bandeau-installer')) $('#bandeau-installer').hidden = true;
-    $$('.js-installer').forEach(function (b) { b.hidden = true; });
-  }
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); invite = e;
-    montrerBoutonsInstall();
-    bandeauInstall("Un geste sur « Installer l'appli » : elle se met sur votre écran et s'ouvre ensuite comme une vraie appli.");
-  });
-  window.addEventListener('appinstalled', function () { INSTALLEE = true; cacherInstall(); });
-  function installer() {
-    if (invite) {
-      invite.prompt();
-      invite.userChoice.then(cacherInstall, cacherInstall);
-      return;
-    }
-    location.href = PAGE_INSTALLER;   // pas d'installation en un geste ici : la page montre les gestes pour ce téléphone
-  }
 
   /* ---------- partager l'appli avec un collègue ---------- */
-  var LIEN_APPLI = 'https://diagproeco.github.io/agences/installer';   // le lien partagé ouvre directement la page pour installer l'appli
-  var TEXTE_PARTAGE = "L'appli Diagproeco pour vos demandes de devis de diagnostics, devis dans la journée. Pour l'installer sur votre téléphone :";
+  var LIEN_APPLI = 'https://diagproeco.github.io/agences/';   // le lien partagé ouvre directement l'appli en ligne
+  var TEXTE_PARTAGE = "Votre demande de devis de diagnostics en une minute, en ligne, sans rien installer. Devis dans la journée :";
   var tToast = null;
   function toast(msg) {
     var t = $('#toast'); if (!t) return;
@@ -920,16 +886,9 @@
     $('#moi-modifier').addEventListener('click', ouvrirMoi);
     $('#tab-devis').addEventListener('click', function () { onglet('devis'); });
     $('#tab-validite').addEventListener('click', function () { onglet('validite'); });
-    $$('.js-installer').forEach(function (b) { b.addEventListener('click', installer); });
     $$('.js-partager').forEach(function (b) { b.addEventListener('click', partager); });
     $$('.js-rapports').forEach(function (a) { a.addEventListener('click', function () { a.href = mailRapports(a.getAttribute('data-src')); }); });
     lienEquipe(); majEquipe(); toucherLogo();
-    if ($('#inst-non')) $('#inst-non').addEventListener('click', function () { LS.set('dpe_install_non', Date.now()); $('#bandeau-installer').hidden = true; });
-    if (TELEPHONE && !INSTALLEE) {
-      // Téléphone : le bouton est là tout de suite (en un geste si possible, sinon la page « installer » guide)
-      montrerBoutonsInstall();
-      if (!invite) bandeauInstall("Elle se met sur votre écran et s'ouvre ensuite d'un geste, comme une vraie appli.");
-    }
     window.addEventListener('online', viderAttente);
 
     conditions();
@@ -942,14 +901,13 @@
     surveillerMaj();
   }
   /* ---------- dans le site diagproeco.fr : le formulaire de devis du site est cette appli (01/12/2026) ---------- */
-  // Ouverte dans une page du site, l'appli ne propose pas de s'installer, et prévient le site quand la demande
+  // Ouverte dans une page du site, l'appli n'a pas de bouton Partager, et prévient le site quand la demande
   // est partie : le site la compte alors dans Google Ads, comme l'ancien formulaire (avec l'accord cookies du visiteur).
   var DANS_SITE = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   if (DANS_SITE) {
     var styleSite = document.createElement('style');
-    styleSite.textContent = '.js-installer,#bandeau-installer,.js-partager{display:none!important}';
+    styleSite.textContent = '.js-partager{display:none!important}';
     document.head.appendChild(styleSite);
-    TELEPHONE = false;
     var succesAppli = succes;
     succes = function (p, attente, accuse) {
       succesAppli(p, attente, accuse);
