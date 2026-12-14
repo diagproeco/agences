@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.36';
+  var VERSION = '1.37';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -743,7 +743,7 @@
 
   /* ---------- partager l'appli avec un collègue ---------- */
   var LIEN_APPLI = 'https://diagproeco.github.io/agences/';   // le lien partagé ouvre directement l'appli en ligne
-  var TEXTE_PARTAGE = "Votre demande de devis de diagnostics en une minute, en ligne. Devis dans la journée :";   // 14/12/2026 : sans « sans rien installer »
+  var TEXTE_PARTAGE = "Pour un devis de diagnostics dans la journée, demande en ligne en 1 minute :";   // 14/12/2026 : les mêmes mots que le SMS d'appel manqué
   var tToast = null;
   function toast(msg) {
     var t = $('#toast'); if (!t) return;
