@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.40';
+  var VERSION = '1.41';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -366,6 +366,7 @@
       var h = $('.step[data-step="' + n + '"] .h1');
       if (h) try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
     }
+    majCarte();
     sauver();
   }
   // Diagnostics déjà faits : l'audit réglementaire se fait pour une vente, on reprend la liste de la vente
@@ -601,6 +602,7 @@
       '<p><b>' + esc(p.projet + ' · ' + p.type) + '</b></p>' +
       '<p>' + esc([p.adresse.ligne, p.adresse.complement, p.adresse.cp + ' ' + p.adresse.ville].filter(Boolean).join(', ')) + '</p>' +
       '<ul>' + p.diagnostics.map(function (d) { return '<li>' + esc(d.nom) + '</li>'; }).join('') + '</ul>';
+    majCarte();
     window.scrollTo(0, 0);
     try { $('#succes-titre').focus({ preventScroll: true }); } catch (e) { /* rien */ }
   }
@@ -691,6 +693,7 @@
     $('#vue-validite').hidden = devis;
     $('#bar').hidden = !devis || !$('#succes').hidden;
     try { history.replaceState(null, '', location.pathname + location.search + (devis ? '' : '#validite')); } catch (e) { /* rien */ }
+    majCarte();
     window.scrollTo(0, 0);
   }
 
@@ -771,6 +774,25 @@
 
   /* ---------- envoyer des rapports récents : mail tout prêt, la personne joint ses fichiers ---------- */
   var MAIL_RAPPORTS = 'diagproeco@gmail.com';
+
+  /* ---------- carte de visite : nos coordonnées à enregistrer dans le téléphone (17/12/2026) ---------- */
+  // Les coordonnées affichées sur la carte (carte.js) : une seule liste, ici.
+  // La fiche que le téléphone enregistre est le fichier diagproeco.vcf : si un numéro ou une adresse change, le changer aussi dedans.
+  window.DiagContact = {
+    tel: '+33651138782', telLisible: '06 51 13 87 82', mail: MAIL_RAPPORTS,
+    site: 'https://diagproeco.fr', adresse: '423 Grande Rue, 01340 Attignat',
+    ecrire: function () { location.href = 'mailto:' + MAIL_RAPPORTS; }
+  };
+  // Le bandeau « Nos coordonnées » se voit tout de suite : au 1er écran, dans « Diagnostics valables ? » et après l'envoi.
+  // Il s'efface pendant les questions (écrans 2 à 5), pour ne pas alourdir.
+  function majCarte() {
+    var b = $('#cv-mini'); if (!b) return;
+    var devis = !$('#vue-devis').hidden, apres = !$('#succes').hidden;
+    b.hidden = devis && !apres && S.step > 1;
+    var sous = $('#cv-mini-sous');
+    // après l'envoi d'une demande : enregistrer le numéro sert à savoir que c'est Diagproeco qui rappelle
+    if (sous) sous.textContent = devis && apres ? 'Pour reconnaître notre appel' : 'À enregistrer en un geste';
+  }
   function mailRapports(source) {
     var ctx = source === 'validite' ? S.vctx : ctxExistants(val('projet'));
     var store = (source === 'validite' ? S.vexistants[S.vctx] : S.existants) || {};
@@ -909,7 +931,7 @@
   var DANS_SITE = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   if (DANS_SITE) {
     var styleSite = document.createElement('style');
-    styleSite.textContent = '.js-partager,.partage{display:none!important}';   // .partage : pas de bloc vide en bas du formulaire du site
+    styleSite.textContent = '.js-partager,.partage,.cv-mini,.cv-lien,.cv-lien+br{display:none!important}';   // .partage : pas de bloc vide en bas du formulaire du site ; pas de carte de visite non plus
     document.head.appendChild(styleSite);
     var succesAppli = succes;
     succes = function (p, attente, accuse) {
