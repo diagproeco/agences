@@ -75,7 +75,15 @@ h1:focus,h2:focus{outline:none}
 input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;margin:0}
 input[type=date]{appearance:none;-webkit-appearance:none;min-width:0}
 textarea{min-height:96px;resize:vertical}
-textarea.libre{min-height:150px;display:block}
+/* « Autre demande » : le dernier écran réduit au message et à l'adresse mail, dans un seul bloc qui tient sur l'écran du téléphone */
+textarea.libre{display:block}
+.lbl.grand{font-size:18px;margin-bottom:10px}
+.card.seul .field{margin-bottom:0}
+.progress.sans{display:none}
+.step.libre .lead{display:none}
+.step.libre .h1{margin-bottom:14px}
+.step.libre .card[data-si=autre]{margin-bottom:0;border-bottom:0;border-radius:14px 14px 0 0;padding-bottom:4px}
+.step.libre .card.seul{border-top:0;border-radius:0 0 14px 14px;padding-top:12px}
 input:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(160,200,64,.5)}
 .field{margin-bottom:14px}
 .row2{display:grid;grid-template-columns:118px 1fr;gap:10px;margin-top:10px}
@@ -462,13 +470,13 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
         <h2 class="h1" tabindex="-1" id="t5">Adresse et coordonnées</h2>
         <p class="lead" id="lead5">Dernière étape : l'adresse du bien, puis où vous envoyer le devis.</p>
 
-        <!-- « Autre demande » : juste un formulaire libre (demandé par Geoffrey le 17/12/2026).
-             Aucune question sur le bien, pas d'adresse : la personne écrit ce qu'elle veut, laisse ses coordonnées, et c'est envoyé. -->
+        <!-- « Autre demande » : le message, l'adresse mail pour répondre, et c'est envoyé. Rien d'autre (demandé par Geoffrey le 17/12/2026).
+             Aucune question sur le bien, pas d'adresse du bien, ni nom ni téléphone : plus bas, la carte des coordonnées ne garde que l'e-mail. -->
         <section class="card" data-si="autre" hidden>
-          <label class="lbl" for="autreDemande" style="font-size:18px;margin-bottom:10px">Votre message</label>
-          <textarea class="libre" id="autreDemande" name="autreDemande" rows="5" maxlength="1500" autocomplete="off" placeholder="Ex. : amiante avant travaux, DTA d'un immeuble, ou une simple question."></textarea>
-          <p class="hint">Si c'est pour un bien, indiquez aussi la commune.</p>
-          <p class="err" data-err="autreDemande" hidden>Écrivez votre demande.</p>
+          <label class="lbl grand" for="autreDemande">Votre message</label>
+          <textarea class="libre" id="autreDemande" name="autreDemande" rows="3" maxlength="1500" autocomplete="off" placeholder="Ex. : amiante avant travaux, DTA d'un immeuble, ou une simple question."></textarea>
+          <p class="hint">Pour un bien, précisez la commune.</p>
+          <p class="err" data-err="autreDemande" hidden>Écrivez votre message.</p>
         </section>
 
         <!-- L'adresse du bien est demandée à la fin, comme dans la bulle du site (demandé par Geoffrey le 01/12/2026) -->
@@ -490,8 +498,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
           </div>
         </section>
 
-        <section class="card">
-          <h3 class="h2">Vos coordonnées</h3>
+        <section class="card" id="carte-coord">
+          <h3 class="h2" data-si="pas-autre">Vos coordonnées</h3>
           <div class="moi" id="moi" hidden>
             <p id="moi-texte"></p>
             <button type="button" class="linkbtn" id="moi-modifier">Modifier</button>
@@ -504,11 +512,11 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
                 <label class="tile sm"><input type="radio" name="qui" value="autre"><span>Autre</span></label>
               </div>
             </fieldset>
-            <div class="field"><label class="lbl" for="agence" id="lbl-nom">Nom</label><input type="text" id="agence" name="agence" autocomplete="organization"><p class="err" data-err="agence" hidden>Indiquez le nom.</p></div>
-            <div class="field"><label class="lbl" for="email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email"><p class="err" data-err="email" hidden>Indiquez une adresse mail valide : le devis y sera envoyé.</p></div>
-            <div class="field"><label class="lbl" for="tel">Téléphone</label><input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="tel"><p class="err" data-err="tel" hidden>Indiquez un numéro de téléphone.</p></div>
+            <div class="field" data-si="pas-autre"><label class="lbl" for="agence" id="lbl-nom">Nom</label><input type="text" id="agence" name="agence" autocomplete="organization"><p class="err" data-err="agence" hidden>Indiquez le nom.</p></div>
+            <div class="field"><label class="lbl" for="email" id="lbl-email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email"><p class="err" data-err="email" hidden>Indiquez une adresse mail valide : le devis y sera envoyé.</p></div>
+            <div class="field" data-si="pas-autre"><label class="lbl" for="tel">Téléphone</label><input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="tel"><p class="err" data-err="tel" hidden>Indiquez un numéro de téléphone.</p></div>
           </div>
-          <label class="ck"><input type="checkbox" id="memo" checked><span class="box" aria-hidden="true"></span><span>Se souvenir de moi sur cet appareil</span></label>
+          <label class="ck" data-si="pas-autre"><input type="checkbox" id="memo" checked><span class="box" aria-hidden="true"></span><span>Se souvenir de moi sur cet appareil</span></label>
         </section>
 
         <div class="hp" aria-hidden="true"><label for="site">Ne pas remplir</label><input type="text" id="site" name="site" tabindex="-1" autocomplete="off"></div>
@@ -580,7 +588,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
 </div>
 
 <script src="regles.js?v=2.1"></script>
-<script src="app.js?v=2.3"></script>
+<script src="app.js?v=2.4"></script>
 <script src="carte.js?v=2.2"></script>
 </body>
 </html>

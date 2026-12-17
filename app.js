@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.42';
+  var VERSION = '1.43';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -79,6 +79,7 @@
 
   // Audit réglementaire : maison ou logement avec commerce, toujours hors copropriété (un seul propriétaire)
   var TYPES_AUDIT = ['maison', 'mixte'];
+  var modeAutre = false;   // le dernier écran est-il en ce moment celui de « Autre demande » (message + e-mail) ?
   function conditions() {
     majQui();
     var audit = val('projet') === 'audit';
@@ -105,10 +106,22 @@
     montrer('[data-si=recents]', avecExistants);
     montrer('#existants', val('recents') === 'oui' && avecExistants);
     montrer('[data-si=dpe-audit]', r.projet === 'audit');   // audit : juste « Un DPE a-t-il été fait ? », rien d'obligatoire
-    // « Autre demande » (17/12/2026) : le dernier écran devient un simple formulaire libre, sans adresse ni « Vous êtes »
+    // « Autre demande » (17/12/2026) : le dernier écran devient un simple formulaire : le message, l'adresse mail pour répondre,
+    // et c'est envoyé. Rien d'autre : ni adresse du bien, ni « Vous êtes », ni nom, ni téléphone, ni « Se souvenir de moi ».
     montrer('[data-si=pas-autre]', !autre);
+    if (autre !== modeAutre) {
+      modeAutre = autre;
+      if (autre) { $('#moi').hidden = true; $('#moi-champs').hidden = false; }   // le champ e-mail toujours à l'écran (déjà rempli si l'appareil est connu)
+      else afficherMoi();                                                        // retour à une demande de devis : le bloc « connu » revient
+    }
+    if ($('#moi-champs')) $('#moi-champs').style.marginTop = autre ? '0' : '12px';
+    if ($('#carte-coord')) $('#carte-coord').classList.toggle('seul', autre);
+    var dernier = $('.step[data-step="' + DERNIERE + '"]');
+    if (dernier) dernier.classList.toggle('libre', autre);   // message et e-mail dans un seul bloc, sans phrase d'introduction (voir le style)
+    if ($('#lbl-email')) { $('#lbl-email').textContent = autre ? 'Votre adresse mail' : 'E-mail'; $('#lbl-email').classList.toggle('grand', autre); }
+    if ($('#email')) $('#email').placeholder = autre ? 'Pour vous répondre' : '';
     if ($('#t5')) $('#t5').textContent = autre ? 'Votre demande' : 'Adresse et coordonnées';
-    if ($('#lead5')) $('#lead5').textContent = autre ? 'Écrivez-la librement, puis laissez vos coordonnées pour la réponse.' : "Dernière étape : l'adresse du bien, puis où vous envoyer le devis.";
+    if ($('#lead5')) $('#lead5').textContent = autre ? 'Votre message, votre adresse mail, et c\'est envoyé.' : "Dernière étape : l'adresse du bien, puis où vous envoyer le devis.";
     if ($('#legal')) $('#legal').textContent = (autre ? 'Vos informations servent uniquement à répondre à votre demande.' : 'Vos informations servent uniquement à établir le devis et à organiser la visite.') +
       ' Elles sont envoyées à Diagproeco et ne sont ni revendues ni utilisées pour de la publicité.';
     var errMail = $('[data-err=email]');
@@ -359,9 +372,9 @@
   // 5 écrans : l'adresse du bien et les coordonnées sont demandées à la fin, après le récapitulatif (demandé par Geoffrey le 01/12/2026)
   var TITRES = ['', 'Votre besoin', 'Le bien', 'Descriptif', 'Récapitulatif', 'Adresse et coordonnées'];
   var DERNIERE = TITRES.length - 1;
-  // « Autre demande » : juste un formulaire libre (demandé par Geoffrey le 17/12/2026).
-  // Deux écrans seulement : le choix, puis le dernier écran changé en formulaire (message, nom, mail, téléphone).
-  // Aucune question sur le bien, pas d'adresse.
+  // « Autre demande » : la personne écrit son message et c'est envoyé, rien d'autre (demandé par Geoffrey le 17/12/2026).
+  // Deux écrans seulement : le choix, puis le dernier écran changé en formulaire : le message et l'adresse mail pour répondre.
+  // Aucune question sur le bien, pas d'adresse du bien, ni nom ni téléphone.
   function estAutre() { return val('projet') === 'autre'; }
   function etapeApres(n) { return estAutre() ? DERNIERE : n + 1; }
   function etapeAvant(n) { return estAutre() ? 1 : n - 1; }
@@ -371,6 +384,7 @@
     $('#prog-tit').textContent = autre && n > 1 ? 'Votre demande' : TITRES[n];
     $('#prog-num').textContent = 'Étape ' + rang + ' sur ' + total;
     $('#prog-fill').style.width = Math.round(rang * 100 / total) + '%';
+    $('#progress').classList.toggle('sans', autre && n > 1);   // sur le formulaire de « Autre demande », pas de barre d'étapes : il n'y a que lui
   }
   // Le champ du message grandit avec le texte : on relit tout sans faire défiler dans le champ
   function ajusterMessage() {
@@ -435,12 +449,16 @@
     }
     if (n === 5) {
       // dernier écran : l'adresse du bien, puis les coordonnées, juste avant Envoyer
-      // (« Autre demande » : le message à la place de l'adresse)
-      if (estAutre()) { if (!val('autreDemande')) err.push('autreDemande'); }
-      else if (!val('adresse') || !/^\d{5}$/.test(val('cp')) || !val('ville')) err.push('adresse');
-      if (!val('agence')) err.push('agence');
-      if (!EMAIL_RE.test(val('email'))) err.push('email');
-      if (val('tel').replace(/\D/g, '').length < 10) err.push('tel');
+      if (estAutre()) {
+        // « Autre demande » : le message et l'adresse mail, rien d'autre
+        if (!val('autreDemande')) err.push('autreDemande');
+        if (!EMAIL_RE.test(val('email'))) err.push('email');
+      } else {
+        if (!val('adresse') || !/^\d{5}$/.test(val('cp')) || !val('ville')) err.push('adresse');
+        if (!val('agence')) err.push('agence');
+        if (!EMAIL_RE.test(val('email'))) err.push('email');
+        if (val('tel').replace(/\D/g, '').length < 10) err.push('tel');
+      }
     }
     err.forEach(function (k) { var p = $('[data-err="' + k + '"]'); if (p) p.hidden = false; });
     if (['agence', 'email', 'tel'].some(function (k) { return err.indexOf(k) !== -1; })) ouvrirMoi();
@@ -552,6 +570,12 @@
       p.nonRetenus = []; p.existants = []; p.infos = [];
       p.visite.dispo = '';
       p.message = court === demande ? '' : demande;
+      // Coordonnées : seulement l'adresse mail écrite à l'écran. Le nom et le téléphone gardés sur l'appareil (« Se souvenir de moi »)
+      // ne sont joints que si c'est bien la même adresse mail : sinon c'est peut-être quelqu'un d'autre sur le même appareil.
+      var memo = LS.get('dpe_agence', null);
+      var connu = !!(memo && memo.email && String(memo.email).trim().toLowerCase() === val('email').toLowerCase());
+      p.agence = { nom: connu ? String(memo.agence || '').trim() + (memo.qui === 'autre' ? ' (particulier / autre)' : '') : '', qui: connu ? lib('qui', memo.qui) : '',
+        contact: connu ? String(memo.contact || '').trim() : '', email: val('email'), tel: connu ? String(memo.tel || '').trim() : '' };
     }
     return p;
   }
@@ -570,7 +594,7 @@
     if (!valider(5)) return;
     var p = construire();
     p.id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    memoriserAgence();
+    if (!estAutre()) memoriserAgence();   // « Autre demande » : pas de case « Se souvenir de moi », donc rien n'est gardé ni effacé sur l'appareil
     S.envoi = true;
     var btn = $('#btn-suivant');
     btn.disabled = true; btn.textContent = 'Envoi en cours…';
