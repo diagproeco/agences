@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.37';
+  var VERSION = '1.38';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -786,14 +786,17 @@
 
   /* ---------- partage réservé à Geoffrey et sa femme ---------- */
   // Le bouton « Partager » n'apparaît que sur les appareils activés : lien perso ?equipe=CODE ouvert une fois,
-  // ou 5 touches rapides sur le logo puis le code (utile sur iPhone, où l'appli installée a sa propre mémoire).
+  // ou 5 touches rapides sur le logo (sans code depuis le 17/12/2026, version 1.38 ; utile sur iPhone, où l'appli installée a sa propre mémoire).
   // ?equipe=non retire le bouton de l'appareil.
   var CODE_EQUIPE = '1437';
   function estEquipe() { return LS.get('dpe_equipe', false) === true; }
   function majEquipe() { var on = estEquipe(); $$('.js-equipe').forEach(function (el) { el.hidden = !on; }); }
+  function activerAppareil() {
+    LS.set('dpe_equipe', true); majEquipe(); toast('Bouton Partager activé sur cet appareil.');
+  }
   function activerEquipe(code) {
     if (String(code == null ? '' : code).trim() !== CODE_EQUIPE) return false;
-    LS.set('dpe_equipe', true); majEquipe(); toast('Bouton Partager activé sur cet appareil.');
+    activerAppareil();
     return true;
   }
   function lienEquipe() {
@@ -813,8 +816,7 @@
       if (n < 5) return;
       n = 0;
       if (estEquipe()) { toast('Le bouton Partager est déjà activé sur cet appareil.'); return; }
-      var c = window.prompt('Code');
-      if (c !== null && !activerEquipe(c)) toast('Code incorrect.');
+      activerAppareil();   // 17/12/2026 : plus de code à taper
     });
   }
 
