@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.38';
+  var VERSION = '1.39';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -784,40 +784,17 @@
     return 'mailto:' + MAIL_RAPPORTS + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
   }
 
-  /* ---------- partage réservé à Geoffrey et sa femme ---------- */
-  // Le bouton « Partager » n'apparaît que sur les appareils activés : lien perso ?equipe=CODE ouvert une fois,
-  // ou 5 touches rapides sur le logo (sans code depuis le 17/12/2026, version 1.38 ; utile sur iPhone, où l'appli installée a sa propre mémoire).
-  // ?equipe=non retire le bouton de l'appareil.
-  var CODE_EQUIPE = '1437';
-  function estEquipe() { return LS.get('dpe_equipe', false) === true; }
-  function majEquipe() { var on = estEquipe(); $$('.js-equipe').forEach(function (el) { el.hidden = !on; }); }
-  function activerAppareil() {
-    LS.set('dpe_equipe', true); majEquipe(); toast('Bouton Partager activé sur cet appareil.');
-  }
-  function activerEquipe(code) {
-    if (String(code == null ? '' : code).trim() !== CODE_EQUIPE) return false;
-    activerAppareil();
-    return true;
-  }
+  /* ---------- bouton Partager : pour tout le monde (partage systématique, 17/12/2026, version 1.39) ---------- */
+  // Avant, il n'apparaissait que sur les appareils activés (lien perso ?equipe=CODE, ou 5 touches sur le logo puis le code 1437).
+  // Geoffrey veut maintenant le partage systématique : plus de code ni de geste, le bouton est toujours là.
+  // Ouverte dans une page du site diagproeco.fr, l'appli reste sans bouton Partager (voir plus bas).
+  function majEquipe() { $$('.js-equipe').forEach(function (el) { el.hidden = false; }); }
   function lienEquipe() {
-    var c = params.get('equipe');
-    if (c === null) return;
-    if (c === 'non') { LS.del('dpe_equipe'); majEquipe(); toast('Bouton Partager retiré de cet appareil.'); }
-    else activerEquipe(c);
-    params.delete('equipe');   // le code ne reste pas dans la barre d'adresse
+    // anciens liens perso ?equipe=… : l'appli s'ouvre normalement, le paramètre est juste retiré de la barre d'adresse
+    if (params.get('equipe') === null) return;
+    params.delete('equipe');
     var q = params.toString();
     try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) { /* rien */ }
-  }
-  function toucherLogo() {
-    var logo = $('.top img'); if (!logo) return;
-    var n = 0, t = null;
-    logo.addEventListener('click', function () {
-      n++; clearTimeout(t); t = setTimeout(function () { n = 0; }, 1500);
-      if (n < 5) return;
-      n = 0;
-      if (estEquipe()) { toast('Le bouton Partager est déjà activé sur cet appareil.'); return; }
-      activerAppareil();   // 17/12/2026 : plus de code à taper
-    });
   }
 
   /* ---------- nouvelle version de l'appli : prise dès l'ouverture ---------- */
@@ -890,7 +867,7 @@
     $('#tab-validite').addEventListener('click', function () { onglet('validite'); });
     $$('.js-partager').forEach(function (b) { b.addEventListener('click', partager); });
     $$('.js-rapports').forEach(function (a) { a.addEventListener('click', function () { a.href = mailRapports(a.getAttribute('data-src')); }); });
-    lienEquipe(); majEquipe(); toucherLogo();
+    lienEquipe(); majEquipe();
     window.addEventListener('online', viderAttente);
 
     conditions();
@@ -908,7 +885,7 @@
   var DANS_SITE = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   if (DANS_SITE) {
     var styleSite = document.createElement('style');
-    styleSite.textContent = '.js-partager{display:none!important}';
+    styleSite.textContent = '.js-partager,.partage{display:none!important}';   // .partage : pas de bloc vide en bas du formulaire du site
     document.head.appendChild(styleSite);
     var succesAppli = succes;
     succes = function (p, attente, accuse) {
