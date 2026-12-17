@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.41';
+  var VERSION = '1.42';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -105,6 +105,15 @@
     montrer('[data-si=recents]', avecExistants);
     montrer('#existants', val('recents') === 'oui' && avecExistants);
     montrer('[data-si=dpe-audit]', r.projet === 'audit');   // audit : juste « Un DPE a-t-il été fait ? », rien d'obligatoire
+    // « Autre demande » (17/12/2026) : le dernier écran devient un simple formulaire libre, sans adresse ni « Vous êtes »
+    montrer('[data-si=pas-autre]', !autre);
+    if ($('#t5')) $('#t5').textContent = autre ? 'Votre demande' : 'Adresse et coordonnées';
+    if ($('#lead5')) $('#lead5').textContent = autre ? 'Écrivez-la librement, puis laissez vos coordonnées pour la réponse.' : "Dernière étape : l'adresse du bien, puis où vous envoyer le devis.";
+    if ($('#legal')) $('#legal').textContent = (autre ? 'Vos informations servent uniquement à répondre à votre demande.' : 'Vos informations servent uniquement à établir le devis et à organiser la visite.') +
+      ' Elles sont envoyées à Diagproeco et ne sont ni revendues ni utilisées pour de la publicité.';
+    var errMail = $('[data-err=email]');
+    if (errMail) errMail.textContent = autre ? 'Indiquez une adresse mail valide : la réponse y sera envoyée.' : 'Indiquez une adresse mail valide : le devis y sera envoyé.';
+    majProgression();
   }
 
   /* ---------- secteur ---------- */
@@ -350,17 +359,36 @@
   // 5 écrans : l'adresse du bien et les coordonnées sont demandées à la fin, après le récapitulatif (demandé par Geoffrey le 01/12/2026)
   var TITRES = ['', 'Votre besoin', 'Le bien', 'Descriptif', 'Récapitulatif', 'Adresse et coordonnées'];
   var DERNIERE = TITRES.length - 1;
+  // « Autre demande » : juste un formulaire libre (demandé par Geoffrey le 17/12/2026).
+  // Deux écrans seulement : le choix, puis le dernier écran changé en formulaire (message, nom, mail, téléphone).
+  // Aucune question sur le bien, pas d'adresse.
+  function estAutre() { return val('projet') === 'autre'; }
+  function etapeApres(n) { return estAutre() ? DERNIERE : n + 1; }
+  function etapeAvant(n) { return estAutre() ? 1 : n - 1; }
+  function majProgression() {
+    var n = S.step, autre = estAutre();
+    var total = autre ? 2 : DERNIERE, rang = autre && n > 1 ? 2 : n;
+    $('#prog-tit').textContent = autre && n > 1 ? 'Votre demande' : TITRES[n];
+    $('#prog-num').textContent = 'Étape ' + rang + ' sur ' + total;
+    $('#prog-fill').style.width = Math.round(rang * 100 / total) + '%';
+  }
+  // Le champ du message grandit avec le texte : on relit tout sans faire défiler dans le champ
+  function ajusterMessage() {
+    var t = $('#autreDemande');
+    if (!t || !t.offsetParent) return;   // pas à l'écran
+    t.style.height = 'auto';
+    t.style.height = Math.min(t.scrollHeight + (t.offsetHeight - t.clientHeight), 560) + 'px';
+  }
   function allerA(n, sansDefiler) {
+    if (n > 1 && estAutre()) n = DERNIERE;   // « Autre demande » : jamais les écrans du bien, même en reprenant une ancienne demande
     S.step = n;
     $$('.step').forEach(function (s) { s.hidden = +s.getAttribute('data-step') !== n; });
-    $('#prog-tit').textContent = TITRES[n];
-    $('#prog-num').textContent = 'Étape ' + n + ' sur ' + DERNIERE;
-    $('#prog-fill').style.width = Math.round(n * 100 / DERNIERE) + '%';
     $('#btn-retour').hidden = n === 1;
     $('#btn-suivant').textContent = n === DERNIERE ? 'Envoyer la demande' : 'Continuer';
     if (n === 3) preparerExistants();
     if (n === 4) rendreListe();
     conditions();
+    if (n === DERNIERE) ajusterMessage();
     if (!sansDefiler) {
       window.scrollTo(0, 0);
       var h = $('.step[data-step="' + n + '"] .h1');
@@ -384,7 +412,6 @@
     effacerErreurs();
     var err = [];
     if (n === 1 && !val('projet')) err.push('projet');
-    if (n === 1 && val('projet') === 'autre' && !val('autreDemande')) err.push('autreDemande');
     if (n === 2) {
       if (!val('type')) err.push('type');
     }
@@ -408,14 +435,16 @@
     }
     if (n === 5) {
       // dernier écran : l'adresse du bien, puis les coordonnées, juste avant Envoyer
-      if (!val('adresse') || !/^\d{5}$/.test(val('cp')) || !val('ville')) err.push('adresse');
+      // (« Autre demande » : le message à la place de l'adresse)
+      if (estAutre()) { if (!val('autreDemande')) err.push('autreDemande'); }
+      else if (!val('adresse') || !/^\d{5}$/.test(val('cp')) || !val('ville')) err.push('adresse');
       if (!val('agence')) err.push('agence');
       if (!EMAIL_RE.test(val('email'))) err.push('email');
       if (val('tel').replace(/\D/g, '').length < 10) err.push('tel');
     }
     err.forEach(function (k) { var p = $('[data-err="' + k + '"]'); if (p) p.hidden = false; });
     if (['agence', 'email', 'tel'].some(function (k) { return err.indexOf(k) !== -1; })) ouvrirMoi();
-    var bloque = n === 5 && !zone().ok;   // Lyon, Villeurbanne, Vaulx-en-Velin : pas d'envoi
+    var bloque = n === 5 && !estAutre() && !zone().ok;   // Lyon, Villeurbanne, Vaulx-en-Velin : pas d'envoi (« Autre demande » : pas d'adresse, donc pas de blocage)
     if (err.length || bloque) {
       var cible = err.length ? $('[data-err="' + err[0] + '"]') : $('#zone-note');
       var bloc = cible && (cible.closest('fieldset') || cible.closest('.field') || cible.closest('.q') || cible.closest('.card') || cible);
@@ -425,7 +454,7 @@
     return true;
   }
   function suivant() {
-    if (S.step < DERNIERE) { if (valider(S.step)) allerA(S.step + 1); }
+    if (S.step < DERNIERE) { if (valider(S.step)) allerA(etapeApres(S.step)); }
     else envoyer();
   }
 
@@ -461,6 +490,14 @@
   }
 
   /* ---------- envoi ---------- */
+  // Un texte libre ramené à une ligne de « max » caractères au plus, coupée entre deux mots
+  function resumer(s, max) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    if (s.length <= max) return s;
+    var c = s.slice(0, max - 1), i = c.lastIndexOf(' ');
+    if (i > max * 0.6) c = c.slice(0, i);
+    return c.replace(/[\s,;:.!?–-]+$/, '') + '…';
+  }
   function construire() {
     var r = reponses();
     var a = S.adresse || {};
@@ -480,7 +517,7 @@
         });
       });
     }
-    return {
+    var p = {
       v: 1, k: CONFIG.cle, hp: $('#site').value, test: TEST, src: SOURCE, appli: VERSION,
       envoyeLe: new Date().toISOString(),
       projet: lib('projet', r.projet), type: lib('type', r.type), copro: lib('copro', r.projet === 'audit' ? 'non' : r.copro),
@@ -502,6 +539,21 @@
       devisAuNom: lib('devis', val('devis')), emailProprietaire: val('devis') === 'proprio' ? val('emailProprio') : '',
       message: val('message')
     };
+    if (r.projet === 'autre') {
+      // « Autre demande » (17/12/2026) : seulement le texte libre et les coordonnées. Rien sur le bien : ni adresse, ni réponses
+      // restées d'une demande de devis commencée puis abandonnée.
+      // Le relais ne garde que 80 caractères par ligne de sa liste : le début du texte y va (comme avant), et si le texte est
+      // plus long ou sur plusieurs lignes, il part en entier dans « message » (rubrique « Message » du mail reçu).
+      var demande = val('autreDemande'), court = resumer(demande, 80);
+      p.type = ''; p.copro = '';
+      p.adresse = { ligne: '', complement: '', cp: '', ville: '', insee: '', lat: '', lon: '', verifiee: true };   // pas d'adresse : rien à signaler « saisi à la main »
+      p.construction = ''; p.pieces = ''; p.surface = ''; p.dependances = ''; p.elec = ''; p.gaz = ''; p.piscine = ''; p.dpeClasse = '';
+      p.diagnostics = [{ nom: court, raison: '', statut: 'oblig' }];
+      p.nonRetenus = []; p.existants = []; p.infos = [];
+      p.visite.dispo = '';
+      p.message = court === demande ? '' : demande;
+    }
+    return p;
   }
 
   function poster(p) {
@@ -568,7 +620,9 @@
   /* ---------- historique (sur cet appareil) ---------- */
   function ajouterHistorique(p, ref, statut) {
     var h = LS.get('dpe_historique', []);
-    h.unshift({ id: p.id, ref: ref || '', date: new Date().toISOString(), adresse: [p.adresse.ligne, p.adresse.ville].filter(Boolean).join(', '), projet: p.projet, statut: statut });
+    var quoi = [p.adresse.ligne, p.adresse.ville].filter(Boolean).join(', ');
+    if (!quoi && p.projet === LIB.projet.autre && p.diagnostics[0]) quoi = p.diagnostics[0].nom;   // « Autre demande » : pas d'adresse, le début du message
+    h.unshift({ id: p.id, ref: ref || '', date: new Date().toISOString(), adresse: quoi, projet: p.projet, statut: statut });
     LS.set('dpe_historique', h.slice(0, 15));
     rendreHistorique();
   }
@@ -583,7 +637,7 @@
     $('#historique').hidden = !h.length;
     $('#hist-liste').innerHTML = h.map(function (x) {
       var d = new Date(x.date);
-      return '<li><span>' + esc(x.projet + ' · ' + x.adresse) + '</span><span>' + esc(d.toLocaleDateString('fr-FR') + ' · ' + x.statut) + '</span></li>';
+      return '<li><span>' + esc([x.projet, x.adresse].filter(Boolean).join(' · ')) + '</span><span>' + esc(d.toLocaleDateString('fr-FR') + ' · ' + x.statut) + '</span></li>';
     }).join('');
   }
 
@@ -593,15 +647,18 @@
     $('#succes').hidden = false;
     $('#succes-titre').textContent = attente ? 'Demande enregistrée' : 'Demande envoyée';
     var mail = p.agence && p.agence.email ? '<b>' + esc(p.agence.email) + '</b>' : 'votre adresse';
+    var libre = p.projet === LIB.projet.autre && !p.type;   // « Autre demande » : un message libre, pas un devis (17/12/2026)
     $('#succes-texte').innerHTML = attente
       ? "Pas de réseau pour le moment : la demande partira toute seule dès qu'il revient, à la prochaine ouverture de l'appli. " +
         'Vous recevrez alors un mail de confirmation à ' + mail + '.'
-      : 'Diagproeco vous envoie le devis <b>' + esc(CONFIG.delaiDevis) + '</b>.' +
+      : (libre ? 'Diagproeco vous répond <b>' : 'Diagproeco vous envoie le devis <b>') + esc(CONFIG.delaiDevis) + '</b>.' +
         (accuse ? '<br>Un mail de confirmation vient de partir à ' + mail + '.' : '');
-    $('#recap').innerHTML =
-      '<p><b>' + esc(p.projet + ' · ' + p.type) + '</b></p>' +
-      '<p>' + esc([p.adresse.ligne, p.adresse.complement, p.adresse.cp + ' ' + p.adresse.ville].filter(Boolean).join(', ')) + '</p>' +
-      '<ul>' + p.diagnostics.map(function (d) { return '<li>' + esc(d.nom) + '</li>'; }).join('') + '</ul>';
+    $('#recap').innerHTML = libre
+      ? '<p><b>Votre demande</b></p><p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere">' +
+        esc(p.message || (p.diagnostics[0] && p.diagnostics[0].nom) || '') + '</p>'
+      : '<p><b>' + esc(p.projet + ' · ' + p.type) + '</b></p>' +
+        '<p>' + esc([p.adresse.ligne, p.adresse.complement, p.adresse.cp + ' ' + p.adresse.ville].filter(Boolean).join(', ')) + '</p>' +
+        '<ul>' + p.diagnostics.map(function (d) { return '<li>' + esc(d.nom) + '</li>'; }).join('') + '</ul>';
     majCarte();
     window.scrollTo(0, 0);
     try { $('#succes-titre').focus({ preventScroll: true }); } catch (e) { /* rien */ }
@@ -900,13 +957,19 @@
       if (n === 'projet') { S.coches = {}; $('[data-err=projet]').hidden = true; }
       if (e.target.type === 'radio' && n) { var p = $('[data-err="' + n + '"]'); if (p) p.hidden = true; }
       conditions(); sauver();
-      if (n === 'projet' && S.step === 1 && e.isTrusted && e.target.value !== 'autre') setTimeout(function () { if (S.step === 1 && val('projet') && val('projet') !== 'autre') allerA(2); }, 260);
-      if (n === 'projet' && e.target.value === 'autre' && e.isTrusted) setTimeout(function () { try { $('#autreDemande').focus(); } catch (x) { /* rien */ } }, 60);
+      // 1er écran : un choix fait passer tout seul à la suite ; « Autre demande » va droit à son formulaire libre (17/12/2026)
+      if (n === 'projet' && S.step === 1 && e.isTrusted) setTimeout(function () { if (S.step === 1 && val('projet')) allerA(etapeApres(1)); }, 260);
       continuerTout(e);
     });
-    form.addEventListener('input', sauver);
+    form.addEventListener('input', function (e) {
+      var c = e.target || {};
+      if (c.id === 'autreDemande') ajusterMessage();
+      // dès qu'on écrit dans un champ signalé en rouge, son message d'erreur s'efface (il revient à l'envoi si ça ne va toujours pas)
+      if (c.name && c.type !== 'radio' && c.type !== 'checkbox') { var p = $('[data-err="' + c.name + '"]'); if (p) p.hidden = true; }
+      sauver();
+    });
     $('#btn-suivant').addEventListener('click', suivant);
-    $('#btn-retour').addEventListener('click', function () { if (S.step > 1) allerA(S.step - 1); });
+    $('#btn-retour').addEventListener('click', function () { if (S.step > 1) allerA(etapeAvant(S.step)); });
     $('#nouvelle').addEventListener('click', nouvelle);
     $('#moi-modifier').addEventListener('click', ouvrirMoi);
     $('#tab-devis').addEventListener('click', function () { onglet('devis'); });
