@@ -7,7 +7,7 @@
     cle: 'dpe-agences-2026',
     delaiDevis: 'dans la journée'
   };
-  var VERSION = '1.43';
+  var VERSION = '1.44';
   var R = window.Regles;
 
   /* ---------- outils ---------- */
@@ -127,6 +127,7 @@
     var errMail = $('[data-err=email]');
     if (errMail) errMail.textContent = autre ? 'Indiquez une adresse mail valide : la réponse y sera envoyée.' : 'Indiquez une adresse mail valide : le devis y sera envoyé.';
     majProgression();
+    majBons();   // coche verte du mail et du téléphone (aussi après une demande reprise ou un appareil déjà connu)
   }
 
   /* ---------- secteur ---------- */
@@ -592,6 +593,17 @@
     if (S.envoi) return;
     if (!valider(4)) { allerA(4); valider(4); return; }   // la liste ou la visite ne va pas : retour au récapitulatif
     if (!valider(5)) return;
+    // Adresse mail qui ressemble à une faute de frappe (18/12/2026) : on la montre une fois avant d'envoyer.
+    // Si la personne retouche « Envoyer la demande » sans corriger, la demande part comme elle l'a écrite.
+    var mailEcrit = val('email').toLowerCase(), mailPropose = propositionMail(val('email'));
+    if (mailPropose && mailVu !== mailEcrit) {
+      mailVu = mailEcrit;
+      ouvrirMoi();                              // appareil déjà connu : les champs reviennent à l'écran
+      montrerOups(mailPropose, true);
+      var oups = $('#mail-oups');
+      if (oups && oups.scrollIntoView) oups.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
     var p = construire();
     p.id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     if (!estAutre()) memoriserAgence();   // « Autre demande » : pas de case « Se souvenir de moi », donc rien n'est gardé ni effacé sur l'appareil
@@ -723,9 +735,145 @@
     var autre = val('qui') === 'autre';
     $('#lbl-nom').textContent = val('qui') === 'entreprise' ? "Nom de l'entreprise" : (autre ? 'Votre nom' : 'Nom');
     if ($('#bloc-contact')) $('#bloc-contact').hidden = autre;   // « Votre nom (facultatif) » retiré le 01/12/2026
-    $('#agence').setAttribute('autocomplete', autre ? 'name' : 'organization');
+    // Le téléphone propose le nom qu'il connaît : celui de la personne par défaut, celui de la société si « Une entreprise » est choisi (18/12/2026)
+    $('#agence').setAttribute('autocomplete', val('qui') === 'entreprise' ? 'organization' : 'name');
   }
   function ouvrirMoi() { $('#moi').hidden = true; $('#moi-champs').hidden = false; }
+
+  /* ---------- coordonnées : le moins possible à taper (18/12/2026) ---------- */
+  // Une page web n'a pas le droit de lire le nom, le mail ni le numéro du téléphone : c'est le téléphone qui les propose
+  // au-dessus du clavier s'il les connaît (champs nommés « name », « email », « tel » dans index.html). Ici, l'aide pour le reste :
+  // - les fins d'adresse mail les plus courantes, à toucher (@gmail.com, @orange.fr…) ;
+  // - « Vouliez-vous dire… ? » quand la fin de l'adresse ressemble à une faute de frappe : un devis envoyé à une mauvaise adresse est perdu ;
+  // - le téléphone mis en forme quand on quitte le champ (06 12 34 56 78), jamais pendant la frappe ;
+  // - une coche verte quand le mail et le téléphone sont bons ;
+  // - la touche Entrée du clavier passe au champ vide suivant, au lieu d'envoyer une demande à moitié remplie.
+  var FINS_MAIL = ['gmail.com', 'orange.fr', 'hotmail.fr', 'yahoo.fr', 'outlook.fr', 'free.fr', 'wanadoo.fr', 'hotmail.com', 'icloud.com', 'laposte.net', 'sfr.fr', 'live.fr', 'outlook.com', 'yahoo.com', 'bbox.fr', 'neuf.fr'];
+  var FINS_CONNUES = FINS_MAIL.concat(['msn.com', 'me.com', 'mac.com', 'aol.com', 'aol.fr', 'ymail.com', 'mail.com', 'email.com', 'gmx.fr', 'gmx.com',
+    'proton.me', 'pm.me', 'protonmail.com', 'live.com', 'googlemail.com', 'numericable.fr', 'club-internet.fr', 'aliceadsl.fr', 'cegetel.net', 'nordnet.fr',
+    'yahoo.co.uk', 'hotmail.co.uk', 'hotmail.be', 'hotmail.it', 'hotmail.es', 'hotmail.de', 'live.be', 'skynet.be', 'bluewin.ch', 'yahoo.es', 'yahoo.it', 'yahoo.de']);
+  var FAUTES_MAIL = { 'gmail.fr': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmail.om': 'gmail.com', 'laposte.fr': 'laposte.net', 'laposte.com': 'laposte.net',
+    'wanadoo.com': 'wanadoo.fr', 'icloud.fr': 'icloud.com', 'hotmail.co': 'hotmail.com', 'outlook.co': 'outlook.com', 'yahoo.co': 'yahoo.com' };
+  var FINS_RATEES = { con: 'com', cm: 'com', om: 'com', cim: 'com', vom: 'com', xom: 'com', comm: 'com', coml: 'com', fe: 'fr', ft: 'fr', rf: 'fr', frr: 'fr', ff: 'fr', dr: 'fr' };
+  // Nombre de fautes de frappe entre deux mots (lettre en trop, en moins, changée, ou deux lettres inversées)
+  function ecart(a, b) {
+    var i, j, d = [];
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 1; j <= b.length; j++) { d[0][j] = j; }
+    for (i = 1; i <= a.length; i++) {
+      for (j = 1; j <= b.length; j++) {
+        var c = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+        if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length];
+  }
+  // L'adresse corrigée à proposer, ou '' si l'adresse a l'air bonne (ou si elle n'est pas finie)
+  function propositionMail(v) {
+    v = String(v || '').trim();
+    if (!EMAIL_RE.test(v)) return '';
+    var at = v.lastIndexOf('@'), avant = v.slice(0, at), fin = v.slice(at + 1).toLowerCase();
+    if (FINS_CONNUES.indexOf(fin) !== -1) return '';
+    if (FAUTES_MAIL[fin]) return avant + '@' + FAUTES_MAIL[fin];
+    var pt = fin.lastIndexOf('.'), nom = fin.slice(0, pt), ext = fin.slice(pt + 1), trouve = '';
+    if (FINS_RATEES[ext] && FINS_CONNUES.indexOf(nom + '.' + FINS_RATEES[ext]) !== -1) return avant + '@' + nom + '.' + FINS_RATEES[ext];   // orange.fe, gmail.con
+    if (nom.length < 3) return '';
+    FINS_MAIL.some(function (f) {                                                // gmial.com, hotmal.fr, outlok.fr, yaho.fr…
+      var p = f.lastIndexOf('.'), n = f.slice(0, p);
+      if (f.slice(p + 1) !== ext || n.charAt(0) !== nom.charAt(0) || n.length <= 3) return false;
+      if (ecart(nom, n) > (n.length <= 4 ? 1 : 2)) return false;
+      // nom court (free, live…) : seulement une lettre en trop, en moins, ou deux lettres inversées ; une lettre changée,
+      // c'est souvent un vrai nom de site (fred.fr, line.fr) : on ne propose rien
+      if (n.length <= 4 && nom.length === n.length && nom.split('').sort().join('') !== n.split('').sort().join('')) return false;
+      trouve = f; return true;
+    });
+    return trouve ? avant + '@' + trouve : '';
+  }
+  var mailVu = '';   // adresse pour laquelle « Vouliez-vous dire… ? » a déjà arrêté l'envoi une fois : la 2e fois, elle part telle quelle
+  function montrerOups(prop, avantEnvoi) {
+    var n = $('#mail-oups'); if (!n) return;
+    if (!prop) { n.hidden = true; n.innerHTML = ''; return; }
+    n.innerHTML = 'Vouliez-vous dire <b>' + esc(prop) + '</b> ? <button type="button" data-mail="' + esc(prop) + '">Corriger</button>' +
+      (avantEnvoi ? '<small>Sinon, touchez de nouveau « Envoyer la demande ».</small>' : '');
+    n.hidden = false;
+  }
+  function finsProposees(v) {
+    v = String(v || '').trim();
+    var at = v.indexOf('@');
+    if (at === -1) return v.length >= 2 && !/\s/.test(v) ? FINS_MAIL.slice(0, 10) : [];
+    if (at === 0 || v.indexOf('@', at + 1) !== -1) return [];
+    var debut = v.slice(at + 1).toLowerCase();
+    if (FINS_CONNUES.indexOf(debut) !== -1) return [];
+    return FINS_MAIL.filter(function (f) { return f.indexOf(debut) === 0; }).slice(0, 10);
+  }
+  function majFinsMail() {
+    var c = $('#mail-aide'), champ = $('#email'); if (!c || !champ) return;
+    var fins = document.activeElement === champ ? finsProposees(champ.value) : [];
+    c.hidden = !fins.length;
+    c.innerHTML = fins.map(function (f) { return '<button type="button" tabindex="-1" data-fin="' + esc(f) + '">@' + esc(f) + '</button>'; }).join('');
+  }
+  function formaterTel(v) {
+    var brut = String(v || '').trim(), s = brut.replace(/[^\d+]/g, '');
+    if (/^(\+33|0033)/.test(s)) s = '0' + s.replace(/^(\+33|0033)0?/, '');   // +33 6 12… donné par le téléphone : écrit 06 12…
+    else if (s.charAt(0) === '+') return brut;                               // numéro d'un autre pays : laissé comme il est
+    s = s.replace(/\+/g, '');
+    return s.replace(/(\d{2})(?=\d)/g, '$1 ');
+  }
+  function telBon(v) { return String(v || '').replace(/\D/g, '').length >= 10; }
+  function majBons() {
+    var m = $('#email'), t = $('#tel');
+    if (m) m.classList.toggle('bon', EMAIL_RE.test(m.value.trim()) && !propositionMail(m.value));
+    if (t) t.classList.toggle('bon', telBon(t.value));
+  }
+  function initCoordonnees() {
+    var mail = $('#email'), tel = $('#tel'), aide = $('#mail-aide'), oups = $('#mail-oups');
+    if (!mail || !tel) return;
+    mail.addEventListener('focus', majFinsMail);
+    mail.addEventListener('input', function () { montrerOups(''); majFinsMail(); majBons(); });
+    mail.addEventListener('blur', function () {
+      setTimeout(majFinsMail, 150);                       // le temps qu'un toucher sur une fin de mail soit pris
+      mail.value = mail.value.trim();
+      montrerOups(propositionMail(mail.value), false);
+      majBons();
+    });
+    if (aide) {
+      aide.addEventListener('mousedown', function (e) { e.preventDefault(); });   // le clavier reste ouvert quand on touche une fin de mail
+      aide.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('button[data-fin]') : null;
+        if (!b) return;
+        var v = mail.value.trim(), at = v.indexOf('@');
+        mail.value = (at === -1 ? v : v.slice(0, at)) + '@' + b.getAttribute('data-fin');
+        $('[data-err=email]').hidden = true;
+        montrerOups(''); majBons(); sauver();
+        aide.hidden = true; aide.innerHTML = '';
+        if (tel.offsetParent !== null && !tel.value.trim()) tel.focus(); else mail.blur();   // la suite : le téléphone, s'il reste à remplir
+      });
+    }
+    if (oups) oups.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('button[data-mail]') : null;
+      if (!b) return;
+      mail.value = b.getAttribute('data-mail');
+      $('[data-err=email]').hidden = true;
+      montrerOups(''); majBons(); sauver();
+    });
+    tel.addEventListener('input', majBons);
+    tel.addEventListener('blur', function () { var f = formaterTel(tel.value); if (f !== tel.value) { tel.value = f; sauver(); } majBons(); });
+    tel.addEventListener('change', function () { var f = formaterTel(tel.value); if (f !== tel.value && document.activeElement !== tel) tel.value = f; majBons(); });
+    // Entrée : au champ vide suivant du dernier écran ; plus rien à remplir : le clavier se ferme, « Envoyer la demande » est sous le pouce
+    form.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing) return;
+      var c = e.target;
+      if (!c || c.tagName !== 'INPUT' || ['text', 'email', 'tel'].indexOf(c.type) === -1) return;   // pas le message libre : Entrée y va à la ligne
+      e.preventDefault();
+      var champs = ['adresse', 'cp', 'ville', 'agence', 'email', 'tel'].map(function (n) { return form.elements[n]; })
+        .filter(function (el) { return el && el.offsetParent !== null; });
+      var vide = null;
+      for (var i = champs.indexOf(c) + 1; i < champs.length; i++) { if (!champs[i].value.trim()) { vide = champs[i]; break; } }
+      if (vide) vide.focus(); else c.blur();
+    });
+    majBons();
+  }
 
   /* ---------- brouillon ---------- */
   var tSauve = null;
@@ -970,6 +1118,7 @@
   function init() {
     initAdresse();
     initValidite();
+    initCoordonnees();
     chargerAgence();
     rendreHistorique();
     majBandeauAttente();

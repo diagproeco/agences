@@ -201,6 +201,15 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
 .cv-mini.cv-mini-vu .cv-mini-go{width:30px;height:30px;background:transparent;color:var(--ink2)}
 @media (prefers-reduced-motion:reduce){.cv-mini::after{animation:none}}
 .cv-lien{font-weight:700}
+/* Coordonnées : fins de mail à toucher, « Vouliez-vous dire… ? », coche quand le champ est bon (18/12/2026) */
+.mail-aide{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mail-aide::-webkit-scrollbar{display:none}
+.mail-aide button{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:600;border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.mail-aide button:active{background:var(--lime-soft);border-color:var(--brand)}
+.mail-oups{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:15px;overflow-wrap:anywhere}
+.mail-oups button{border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:40px}
+.mail-oups small{display:block;font-size:14px}
+input.bon{border-color:#7fb02a;padding-right:44px;background-repeat:no-repeat;background-position:right 13px center;background-size:20px 20px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f6b1f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -512,9 +521,15 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
                 <label class="tile sm"><input type="radio" name="qui" value="autre"><span>Autre</span></label>
               </div>
             </fieldset>
-            <div class="field" data-si="pas-autre"><label class="lbl" for="agence" id="lbl-nom">Nom</label><input type="text" id="agence" name="agence" autocomplete="organization"><p class="err" data-err="agence" hidden>Indiquez le nom.</p></div>
-            <div class="field"><label class="lbl" for="email" id="lbl-email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email"><p class="err" data-err="email" hidden>Indiquez une adresse mail valide : le devis y sera envoyé.</p></div>
-            <div class="field" data-si="pas-autre"><label class="lbl" for="tel">Téléphone</label><input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="tel"><p class="err" data-err="tel" hidden>Indiquez un numéro de téléphone.</p></div>
+            <!-- 18/12/2026 : le moins possible à taper. Les champs sont nommés pour que le téléphone propose le nom, le mail et le numéro
+                 qu'il connaît au-dessus du clavier ; fins de mail à toucher ; « Vouliez-vous dire… ? » si l'adresse semble mal tapée ;
+                 la touche Entrée passe au champ suivant (voir « coordonnées » dans app.js). -->
+            <div class="field" data-si="pas-autre"><label class="lbl" for="agence" id="lbl-nom">Nom</label><input type="text" id="agence" name="agence" autocomplete="name" autocapitalize="words" enterkeyhint="next"><p class="err" data-err="agence" hidden>Indiquez le nom.</p></div>
+            <div class="field"><label class="lbl" for="email" id="lbl-email">E-mail</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+              <div class="mail-aide" id="mail-aide" aria-label="Fins d'adresse mail à toucher" hidden></div>
+              <p class="mail-oups" id="mail-oups" role="status" hidden></p>
+              <p class="err" data-err="email" hidden>Indiquez une adresse mail valide : le devis y sera envoyé.</p></div>
+            <div class="field" data-si="pas-autre"><label class="lbl" for="tel">Téléphone</label><input type="tel" id="tel" name="tel" autocomplete="tel" inputmode="tel" enterkeyhint="done"><p class="err" data-err="tel" hidden>Indiquez un numéro de téléphone.</p></div>
           </div>
           <label class="ck" data-si="pas-autre"><input type="checkbox" id="memo" checked><span class="box" aria-hidden="true"></span><span>Se souvenir de moi sur cet appareil</span></label>
         </section>
@@ -588,7 +603,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--lime-ink);min-height:
 </div>
 
 <script src="regles.js?v=2.1"></script>
-<script src="app.js?v=2.4"></script>
-<script src="carte.js?v=2.2"></script>
+<script src="app.js?v=2.5"></script>
+<script src="carte.js?v=2.3"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* Diag Pro Eco - appli agences : fonctionne aussi sans réseau (sauf l'envoi, mis en attente) */
-var CACHE = 'agences-v41';
-var FICHIERS = ['./', './index.html', './regles.js', './app.js', './carte.js', './manifest.webmanifest', './logo-96.png', './icon-180.png', './icon-192.png', './icon-512.png'];
+var CACHE = 'agences-v42';
+var FICHIERS = ['./', './index.html', './regles.js', './app.js', './carte.js', './qr-contact.svg', './manifest.webmanifest', './logo-96.png', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
   // « reload » : la copie gardée pour le hors-ligne vient du site, jamais d'une ancienne copie du navigateur

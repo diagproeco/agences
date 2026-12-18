@@ -3,11 +3,16 @@
    et donne les coordonnées à afficher (window.DiagContact : une seule liste pour toute l'appli).
    Ici : la carte qui s'ouvre (elle se penche sous le doigt, se retourne quand on la touche)
    et le bouton « Ajouter à mes contacts », qui ouvre la fiche diagproeco.vcf dans le téléphone.
-   Lien direct vers la carte, à mettre dans un SMS ou un mail : https://diagproeco.github.io/agences/#carte */
+   Lien direct vers la carte, à mettre dans un SMS ou un mail : https://diagproeco.github.io/agences/#carte
+   18/12/2026 (appli 1.44) : après le toucher, un guide en 2 étapes numérotées selon le téléphone (le téléphone impose ces gestes,
+   une page web n'a pas le droit d'écrire dans les contacts) ; la fête ne se lance qu'au retour des contacts, pas avant.
+   Sur les appareils de l'équipe : « Faire scanner la carte » montre un QR code que l'appareil photo d'un autre téléphone
+   enregistre directement comme contact, sans rien télécharger (fichier qr-contact.svg, fait à partir de diagproeco.vcf sans la photo). */
 (function () {
   'use strict';
 
   var FICHE = 'diagproeco.vcf';   // la fiche contact : société, téléphone, mail, adresse, site, lien du devis, logo en photo
+  var QR = 'qr-contact.svg';      // les mêmes coordonnées en QR code (sans la photo), pour l'appareil photo d'un autre téléphone
   var LIEN_CARTE = 'https://diagproeco.github.io/agences/#carte';
   var C = window.DiagContact || {};
   var CLE = 'dpe_carte';          // sur cet appareil : la carte a déjà été enregistrée (le bandeau se fait alors tout petit)
@@ -36,7 +41,8 @@
     tourner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>',
     fermer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     envoyer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>',
-    maison: '<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8L4 46h12v46h26V64h16v28h26V46h12z"/></svg>'
+    maison: '<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8L4 46h12v46h26V64h16v28h26V46h12z"/></svg>',
+    qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 20h4v-3"/></svg>'
   };
 
   var STYLE =
@@ -97,6 +103,23 @@
     '.cv-suite b{color:#fff}' +
     '.cv-suite.cv-mode{width:100%;background:rgba(170,230,30,.13);border:1.5px solid rgba(170,230,30,.55);border-radius:14px;padding:11px 14px;color:#f1f6e6;font-size:15.5px;animation:cv-monte .45s cubic-bezier(.2,.9,.3,1.2) both}' +
     '.cv-suite small{display:block;margin-top:5px;font-size:13.5px;color:#cfd6c8}' +
+    /* le guide après le toucher : 2 étapes numérotées, les boutons du téléphone écrits comme des boutons */
+    '.cv-pas{list-style:none;margin:0;padding:0;text-align:left}' +
+    '.cv-pas li{display:flex;align-items:center;gap:12px;margin-top:10px}' +
+    '.cv-pas li:first-child{margin-top:0}' +
+    '.cv-pas li>span{flex:none;width:32px;height:32px;border-radius:50%;background:#aae61e;color:#161914;font-weight:800;font-size:17px;display:grid;place-items:center}' +
+    '.cv-pas li:first-child>span{animation:cv-bat 1.5s ease-in-out infinite}' +
+    '.cv-pas p{margin:0;font-size:16.5px;line-height:1.35;color:#fff}' +
+    '.cv-touche{display:inline-block;font-style:normal;font-weight:800;line-height:1.25;padding:1px 9px;margin:1px 0;border-radius:8px;background:#fff;color:#161914;white-space:nowrap}' +
+    '.cv-suite.cv-mode small{margin-top:10px;text-align:center}' +
+    '.cv-suite.cv-ok{text-align:center;font-size:16.5px}' +
+    '.cv-suite .cv-encore{border:0;background:none;color:#dfe5d8;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:6px 10px;cursor:pointer}' +
+    /* pour l'équipe : le QR code à faire scanner */
+    '.cv-scan{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:rgba(15,17,16,.96);animation:cv-monte .3s ease-out both}' +
+    '.cv-scan img{display:block;width:min(78vw,340px);height:auto;background:#fff;border-radius:18px;padding:14px;box-sizing:border-box}' +
+    '.cv-scan p{margin:0;max-width:340px;text-align:center;font-size:17px;line-height:1.35;color:#fff}' +
+    '.cv-scan p small{display:block;margin-top:6px;font-size:14px;color:#cfd6c8}' +
+    '.cv-scan button{border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:10px 24px;border-radius:999px;cursor:pointer}' +
     '.cv-rond{display:flex;justify-content:center;gap:26px;margin:20px 0 0;padding:0;list-style:none}' +
     '.cv-rond a{display:flex;flex-direction:column;align-items:center;gap:6px;color:#dfe5d8;text-decoration:none;font-size:13px;font-weight:600;border-radius:12px;-webkit-tap-highlight-color:transparent}' +
     '.cv-rond span{width:54px;height:54px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);display:grid;place-items:center;color:#fff;transition:transform .12s,background .15s}' +
@@ -114,11 +137,15 @@
     '@keyframes cv-onde{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.1,1.5)}}' +
     '@keyframes cv-pop{0%{transform:scale(.2) rotate(-25deg)}100%{transform:none}}' +
     '@keyframes cv-monte{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}' +
+    '@keyframes cv-bat{0%,100%{box-shadow:0 0 0 0 rgba(170,230,30,.55)}60%{box-shadow:0 0 0 9px rgba(170,230,30,0)}}' +
     '@media (max-height:640px){.cv-scene{padding-top:8px}.cv-rond{margin-top:14px}.cv-rond span{width:48px;height:48px}.cv-astuce{margin-bottom:12px}}' +
-    '@media (prefers-reduced-motion:reduce){.cv,.cv-carte{transition:none}.cv-flotte,.cv-flotte.cv-part,.cv-reflet,.cv-cta::after,.cv-cta.cv-fait::after,.cv-cta.cv-fait svg,.cv-suite.cv-mode{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){.cv,.cv-carte{transition:none}.cv-flotte,.cv-flotte.cv-part,.cv-reflet,.cv-cta::after,.cv-cta.cv-fait::after,.cv-cta.cv-fait svg,.cv-suite.cv-mode,.cv-pas li:first-child>span,.cv-scan{animation:none}}';
 
   var boite = null, carte = null, flotte = null, cta = null, suite = null;
   var ouverte = false, pousse = false, retour = null, tour = 0, fete = 0, tFait = null, fichier = null;
+  var attente = null;   // après « Ajouter à mes contacts » : on guette le retour de la personne (voir surAjout)
+  var tAttente = null, scan = null;
+  var TEXTE_SUITE = 'Notre numéro se range dans vos contacts, avec notre logo.';
 
   /* ---------- le bandeau du 1er écran ---------- */
   function majBandeau() {
@@ -166,10 +193,11 @@
         '</div></div>' +
         '<p class="cv-astuce" aria-hidden="true">' + IC.tourner + 'Touchez la carte pour la retourner</p>' +
         '<a class="cv-cta" href="' + FICHE + '" type="text/vcard">' + IC.contact + '<span>Ajouter à mes contacts</span></a>' +
-        '<p class="cv-suite" aria-live="polite">Notre numéro se range dans vos contacts, avec notre logo.</p>' +
+        '<div class="cv-suite" aria-live="polite">' + TEXTE_SUITE + '</div>' +
         '<ul class="cv-rond">' + ronds + '</ul>' +
         '<div class="cv-bas">' +
-          '<button type="button" class="cv-envoi" hidden>' + IC.envoyer + 'Envoyer la carte à quelqu\'un</button>' +
+          '<button type="button" class="cv-envoi cv-qr" hidden>' + IC.qr + 'Faire scanner la carte</button>' +
+          '<button type="button" class="cv-envoi cv-partage" hidden>' + IC.envoyer + 'Envoyer la carte à quelqu\'un</button>' +
           '<button type="button" class="cv-devis">Demander un devis</button>' +
         '</div>' +
       '</div>';
@@ -187,12 +215,20 @@
 
     $('.cv-fermer', boite).addEventListener('click', fermer);
     $('.cv-devis', boite).addEventListener('click', fermer);
-    $('.cv-envoi', boite).addEventListener('click', envoyerCarte);
+    $('.cv-partage', boite).addEventListener('click', envoyerCarte);
+    $('.cv-qr', boite).addEventListener('click', montrerQr);
     cta.addEventListener('click', surAjout);
+    suite.addEventListener('click', function (e) {   // « Pas enregistré ? Recommencer » : on relance la fiche
+      if (e.target && e.target.classList && e.target.classList.contains('cv-encore')) { e.preventDefault(); cta.click(); }
+    });
     boite.addEventListener('click', function (e) { if (e.target === boite) fermer(); });   // un toucher à côté referme
     boite.addEventListener('keydown', clavier);
     geste();
     window.addEventListener('resize', mesurer);
+    // pour savoir que la personne revient de ses contacts (voir guetterRetour)
+    document.addEventListener('visibilitychange', surVisibilite);
+    window.addEventListener('blur', surFlou);
+    window.addEventListener('focus', surFocus);
   }
 
   function mesurer() {
@@ -213,8 +249,9 @@
     flotte.classList.remove('cv-part');
     // on rejoue l'arrivée de la carte à chaque ouverture
     flotte.style.animation = 'none'; void flotte.offsetWidth; flotte.style.animation = '';
-    $('.cv-envoi', boite).hidden = !equipe();
+    $$('.cv-envoi', boite).forEach(function (b) { b.hidden = !equipe(); });   // « Faire scanner » et « Envoyer la carte » : appareils de l'équipe
     if (equipe()) preparerFichier();
+    remettreSuite();
     requestAnimationFrame(function () { boite.classList.add('cv-la'); });
     try { $('.cv-in', boite).focus({ preventScroll: true }); } catch (e) { /* rien */ }
     // le bouton Retour du téléphone referme la carte au lieu de quitter l'appli
@@ -232,6 +269,7 @@
     document.documentElement.style.overflow = '';
     ecouterPenche(false);
     cancelAnimationFrame(fete);
+    finAttente(); cacherQr();
     setTimeout(function () { if (!ouverte) boite.hidden = true; }, CALME ? 0 : 280);
     if (retour && retour.focus) try { retour.focus({ preventScroll: true }); } catch (e) { /* rien */ }
     majBandeau();
@@ -244,7 +282,7 @@
   }
 
   function clavier(e) {
-    if (e.key === 'Escape') { e.preventDefault(); fermer(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (scan) cacherQr(); else fermer(); return; }
     if (e.key !== 'Tab') return;
     // le clavier reste dans la carte tant qu'elle est ouverte
     var f = $$('a[href],button:not([hidden]),[tabindex="0"]', boite).filter(function (el) { return !el.hidden && el.offsetParent !== null; });
@@ -323,13 +361,30 @@
   }
 
   /* ---------- « Ajouter à mes contacts » ---------- */
-  // Le lien fait le travail tout seul (la fiche s'ouvre ou se télécharge). Ici : le mode d'emploi, selon le téléphone, et la fête.
-  function modeEmploi() {
+  // Le lien fait le travail tout seul (la fiche s'ouvre ou se télécharge). Une page web n'a pas le droit d'écrire dans les
+  // contacts : c'est le téléphone qui demande ses gestes. Ici (18/12/2026) : le guide, en 2 étapes numérotées selon le
+  // téléphone, avec les boutons du téléphone écrits comme des boutons ; la fête ne vient qu'au retour des contacts.
+  function touche(t) { return '<i class="cv-touche">' + t + '</i>'; }
+  function guide() {
     if (DANS_UNE_APPLI) return '<b>Rien ne se passe ?</b> Ouvrez cette page dans ' + (IOS ? 'Safari' : 'Chrome') + ' (menu en haut à droite), ou notez notre numéro : <b>' + esc(C.telLisible) + '</b>.';
-    var apres = '<small>Ensuite, tapez « Diag » dans vos contacts : on est là.</small>';
-    if (IOS) return 'Touchez <b>« Créer un nouveau contact »</b> sur l\'écran qui s\'ouvre.' + apres;
-    if (ANDROID) return 'Touchez <b>« Ouvrir »</b> sur la fiche téléchargée, puis validez l\'ajout.' + apres;
-    return 'La fiche <b>Diagproeco.vcf</b> est téléchargée : ouvrez-la pour l\'ajouter à vos contacts.';
+    var pas = IOS ? ['Touchez ' + touche('Créer un nouveau contact'), 'Puis validez en haut à droite']
+      : ANDROID ? ['Touchez ' + touche('Ouvrir') + ' sur le message qui s\'affiche', 'Puis ' + touche('Importer') + ' (ou ' + touche('OK') + ')']
+        : null;
+    if (!pas) return 'La fiche <b>Diagproeco.vcf</b> est téléchargée : ouvrez-la pour l\'ajouter à vos contacts.';
+    return '<ol class="cv-pas">' + pas.map(function (p, i) { return '<li><span aria-hidden="true">' + (i + 1) + '</span><p>' + p + '</p></li>'; }).join('') + '</ol>' +
+      (ANDROID ? '<small>Rien ne s\'affiche ? Retouchez le bouton vert.</small>' : '');
+  }
+  function remettreBouton() {
+    if (!cta) return;
+    cta.classList.remove('cv-fait');
+    var s = $('svg', cta); if (s) s.outerHTML = IC.contact;
+    $('span', cta).textContent = 'Ajouter à mes contacts';
+  }
+  function remettreSuite() {   // à chaque ouverture de la carte, on repart du début
+    finAttente(); clearTimeout(tFait);
+    if (!suite) return;
+    remettreBouton();
+    suite.className = 'cv-suite'; suite.textContent = TEXTE_SUITE;
   }
   function surAjout(e) {
     if (navigator.onLine === false) {   // sans réseau, la fiche ne peut pas s'ouvrir : on ne quitte pas l'appli pour une page d'erreur
@@ -339,23 +394,71 @@
       return;
     }
     noterPrise();
-    if (navigator.vibrate) try { navigator.vibrate([12, 60, 22]); } catch (x) { /* rien */ }
+    if (navigator.vibrate) try { navigator.vibrate(14); } catch (x) { /* rien */ }
     if (tour % 2) tourner(tour + 1);   // la carte se remet à l'endroit
+    clearTimeout(tFait); remettreBouton();
     suite.className = 'cv-suite'; void suite.offsetWidth;
     suite.className = 'cv-suite cv-mode';
-    suite.innerHTML = modeEmploi();
-    cta.classList.remove('cv-fait'); void cta.offsetWidth; cta.classList.add('cv-fait');
-    $('svg', cta).outerHTML = IC.ok; $('span', cta).textContent = 'C\'est parti !';
+    suite.innerHTML = guide();
+    void cta.offsetWidth; cta.classList.add('cv-fait');   // l'onde autour du bouton : le toucher est pris
+    tFait = setTimeout(function () { cta.classList.remove('cv-fait'); }, 900);
+    try { suite.scrollIntoView({ block: 'nearest', behavior: CALME ? 'auto' : 'smooth' }); } catch (x) { /* rien */ }
+    guetterRetour();
+  }
+
+  // Le retour de la personne : la page a quitté l'écran (ses contacts se sont ouverts), puis elle revient.
+  // iPhone : la fiche s'ouvre par-dessus la page, qui ne quitte pas l'écran ; on se fie au focus perdu puis revenu et,
+  // faute de signe, on passe au mot de la fin au bout d'un moment, sans fête (on n'affirme pas ce qu'on ne sait pas).
+  function guetterRetour() {
+    finAttente();
+    if (DANS_UNE_APPLI || (!IOS && !ANDROID)) return;
+    attente = { t: Date.now(), cache: 0, flou: 0 };
+    if (IOS) tAttente = setTimeout(function () { if (attente && ouverte) bravo(false); }, 25000);
+  }
+  function finAttente() { attente = null; clearTimeout(tAttente); }
+  function surVisibilite() {
+    if (!attente) return;
+    if (Date.now() - attente.t > 600000) { finAttente(); return; }   // revenu bien plus tard : ce n'est plus la suite du toucher
+    if (document.hidden) { attente.cache = Date.now(); return; }
+    if (attente.cache && Date.now() - attente.cache > 900) bravo(true);
+  }
+  function surFlou() { if (attente && IOS && !attente.flou) attente.flou = Date.now(); }
+  function surFocus() { if (attente && IOS && attente.flou && Date.now() - attente.flou > 2500) bravo(true); }
+  function bravo(sur) {
+    finAttente();
+    if (!ouverte) return;
+    suite.className = 'cv-suite'; void suite.offsetWidth;
+    suite.className = 'cv-suite cv-mode cv-ok';
+    suite.innerHTML = '<b>' + (sur ? 'C\'est fait !' : 'C\'est fait ?') + '</b> Tapez « Diag » dans vos contacts : on est là.' +
+      '<small><button type="button" class="cv-encore">Pas enregistré ? Recommencer</button></small>';
+    if (!sur) return;
+    if (navigator.vibrate) try { navigator.vibrate([12, 60, 22]); } catch (x) { /* rien */ }
     clearTimeout(tFait);
-    tFait = setTimeout(function () {
-      cta.classList.remove('cv-fait');
-      $('svg', cta).outerHTML = IC.contact; $('span', cta).textContent = 'Ajouter à mes contacts';
-    }, 2600);
+    $('svg', cta).outerHTML = IC.ok; $('span', cta).textContent = 'C\'est fait !';
+    cta.classList.remove('cv-fait'); void cta.offsetWidth; cta.classList.add('cv-fait');
+    tFait = setTimeout(remettreBouton, 3200);
     if (CALME) return;
     flotte.classList.remove('cv-part'); void flotte.offsetWidth; flotte.classList.add('cv-part');
     var r = cta.getBoundingClientRect();
     feter(r.left + r.width / 2, r.top + r.height / 2);
   }
+
+  /* ---------- pour l'équipe : faire scanner la carte (18/12/2026) ---------- */
+  // L'appareil photo d'un autre téléphone lit le QR code et propose tout de suite d'ajouter le contact : rien à télécharger.
+  // C'est le seul chemin vraiment direct, sur iPhone comme sur Android ; il sert en face-à-face (démarchage, rendez-vous).
+  function montrerQr() {
+    if (scan) return;
+    scan = document.createElement('div');
+    scan.className = 'cv-scan';
+    scan.setAttribute('role', 'dialog'); scan.setAttribute('aria-label', 'QR code de nos coordonnées');
+    scan.innerHTML = '<img src="' + QR + '" alt="QR code des coordonnées de Diagproeco" width="340" height="340">' +
+      '<p>À scanner avec l\'appareil photo<small>Nos coordonnées s\'enregistrent dans ses contacts, sans rien télécharger.</small></p>' +
+      '<button type="button">Fermer</button>';
+    scan.addEventListener('click', cacherQr);   // un toucher n'importe où referme
+    boite.appendChild(scan);
+    try { $('button', scan).focus({ preventScroll: true }); } catch (e) { /* rien */ }
+  }
+  function cacherQr() { if (scan && scan.parentNode) scan.parentNode.removeChild(scan); scan = null; }
 
   /* ---------- la fête : des petites maisons vertes ---------- */
   function maison(g, t) {
