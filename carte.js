@@ -9,7 +9,9 @@
    Sur les appareils de l'équipe : « Faire scanner la carte » montre un QR code que l'appareil photo d'un autre téléphone
    enregistre directement comme contact, sans rien télécharger (fichier qr-contact.svg, fait à partir de diagproeco.vcf sans la photo).
    18/12/2026 (appli 1.45) : un seul toucher. Sur un téléphone, toucher « Nos coordonnées » (ou le lien du bas) lance tout de suite
-   la fiche, sans 2e toucher sur le bouton vert ; la carte s'ouvre en même temps, avec le guide (voir « démarrage », en bas). */
+   la fiche, sans 2e toucher sur le bouton vert ; la carte s'ouvre en même temps, avec le guide (voir « démarrage », en bas).
+   18/12/2026 (appli 1.46) : sur Android, le guide annonce les 3 vraies étapes du téléphone, dans l'ordre : Ouvrir, choisir où
+   enregistrer le contact, Importer (avant, il n'en annonçait que 2). Aucune ne peut être enlevée par une page web. */
 (function () {
   'use strict';
 
@@ -372,7 +374,8 @@
     if (DANS_UNE_APPLI) return '<b>Rien ne se passe ?</b> Ouvrez cette page dans ' + (IOS ? 'Safari' : 'Chrome') + ' (menu en haut à droite), ou notez notre numéro : <b>' + esc(C.telLisible) + '</b>.';
     var pas = IOS ? ['Touchez ' + touche('Créer un nouveau contact'), 'Puis validez en haut à droite']
       : ANDROID ? [SAMSUNG ? 'Touchez ' + touche('Télécharger') + ', puis ' + touche('Ouvrir') : 'Touchez ' + touche('Ouvrir') + ' sur le message qui s\'affiche',
-        'Puis ' + touche('Importer') + ' (ou ' + touche('OK') + ')']
+        'Choisissez où l\'enregistrer (Téléphone, par exemple)',
+        'Touchez ' + touche('Importer')]   // 3 étapes, dans l'ordre vu par Geoffrey sur son Samsung (18/12/2026, appli 1.46)
         : null;
     if (!pas) return 'La fiche <b>Diagproeco.vcf</b> est téléchargée : ouvrez-la pour l\'ajouter à vos contacts.';
     return '<ol class="cv-pas">' + pas.map(function (p, i) { return '<li><span aria-hidden="true">' + (i + 1) + '</span><p>' + p + '</p></li>'; }).join('') + '</ol>' +
