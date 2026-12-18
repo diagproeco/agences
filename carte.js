@@ -7,7 +7,9 @@
    18/12/2026 (appli 1.44) : après le toucher, un guide en 2 étapes numérotées selon le téléphone (le téléphone impose ces gestes,
    une page web n'a pas le droit d'écrire dans les contacts) ; la fête ne se lance qu'au retour des contacts, pas avant.
    Sur les appareils de l'équipe : « Faire scanner la carte » montre un QR code que l'appareil photo d'un autre téléphone
-   enregistre directement comme contact, sans rien télécharger (fichier qr-contact.svg, fait à partir de diagproeco.vcf sans la photo). */
+   enregistre directement comme contact, sans rien télécharger (fichier qr-contact.svg, fait à partir de diagproeco.vcf sans la photo).
+   18/12/2026 (appli 1.45) : un seul toucher. Sur un téléphone, toucher « Nos coordonnées » (ou le lien du bas) lance tout de suite
+   la fiche, sans 2e toucher sur le bouton vert ; la carte s'ouvre en même temps, avec le guide (voir « démarrage », en bas). */
 (function () {
   'use strict';
 
@@ -20,6 +22,7 @@
   var nav = navigator.userAgent || '';
   var IOS = /iphone|ipad|ipod/i.test(nav) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var ANDROID = /android/i.test(nav);
+  var SAMSUNG = /SamsungBrowser/i.test(nav);   // navigateur « Samsung Internet » : il demande d'abord de confirmer le téléchargement
   // Ouverte depuis Facebook, Messenger, Instagram… : ces applis ne savent pas enregistrer un contact
   var DANS_UNE_APPLI = /FBAN|FBAV|FB_IAB|Instagram|Messenger|LinkedInApp|Line\/|TikTok|Snapchat/i.test(nav);
   var CALME = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -368,7 +371,8 @@
   function guide() {
     if (DANS_UNE_APPLI) return '<b>Rien ne se passe ?</b> Ouvrez cette page dans ' + (IOS ? 'Safari' : 'Chrome') + ' (menu en haut à droite), ou notez notre numéro : <b>' + esc(C.telLisible) + '</b>.';
     var pas = IOS ? ['Touchez ' + touche('Créer un nouveau contact'), 'Puis validez en haut à droite']
-      : ANDROID ? ['Touchez ' + touche('Ouvrir') + ' sur le message qui s\'affiche', 'Puis ' + touche('Importer') + ' (ou ' + touche('OK') + ')']
+      : ANDROID ? [SAMSUNG ? 'Touchez ' + touche('Télécharger') + ', puis ' + touche('Ouvrir') : 'Touchez ' + touche('Ouvrir') + ' sur le message qui s\'affiche',
+        'Puis ' + touche('Importer') + ' (ou ' + touche('OK') + ')']
         : null;
     if (!pas) return 'La fiche <b>Diagproeco.vcf</b> est téléchargée : ouvrez-la pour l\'ajouter à vos contacts.';
     return '<ol class="cv-pas">' + pas.map(function (p, i) { return '<li><span aria-hidden="true">' + (i + 1) + '</span><p>' + p + '</p></li>'; }).join('') + '</ol>' +
@@ -524,8 +528,22 @@
   majBandeau();
   if (DANS_SITE) return;   // dans le formulaire du site diagproeco.fr : pas de carte (les coordonnées sont déjà sur le site)
 
+  // Un seul toucher (18/12/2026, appli 1.45) : sur un téléphone, toucher « Nos coordonnées » lance tout de suite la fiche,
+  // sans 2e toucher sur le bouton vert ; la carte s'ouvre en même temps, avec le guide. Le téléphone demande toujours de
+  // confirmer : ça, une page web ne peut pas l'enlever. Pas de lancement direct :
+  // - si la fiche a déjà été prise sur ce téléphone (pas de 2e téléchargement : la carte s'ouvre, le bouton vert reste là) ;
+  // - sur les appareils de l'équipe (ils ouvrent la carte pour la montrer, la faire scanner ou l'envoyer) ;
+  // - sur un ordinateur, ni dans Facebook, Messenger… (qui ne savent pas enregistrer un contact).
+  // Le lancement se fait dans le toucher lui-même : un navigateur peut bloquer un téléchargement lancé sans toucher, ou trop
+  // tard après (Samsung Internet). C'est pour ça que le lien direct #carte, ouvert sans toucher, ne lance rien tout seul.
+  function directPossible() { return (IOS || ANDROID) && !DANS_UNE_APPLI && !dejaPrise() && !equipe(); }
   $$('#cv-mini, .cv-lien').forEach(function (el) {
-    el.addEventListener('click', function (e) { e.preventDefault(); ouvrir(false); });
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      var direct = !ouverte && directPossible();
+      ouvrir(false);
+      if (direct && cta) cta.click();   // comme un toucher sur « Ajouter à mes contacts » : la fiche part, le guide s'affiche
+    });
   });
   window.addEventListener('popstate', function () {
     if (location.hash === '#carte') { if (!ouverte) ouvrir(true); }
